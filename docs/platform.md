@@ -1,8 +1,8 @@
 # Учебная платформа: API v1
 
 The final project implements theme 5 from the course brief: a backend for a
-learning platform. All business endpoints are under `/v1`. Interactive docs are
-at `/v1/docs`, ReDoc at `/v1/redoc`, and OpenAPI at `/v1/openapi.json`.
+learning platform. All business endpoints are under `/api/v1`. With `DOCS_ENABLED=true`, interactive docs are
+at `/api/v1/docs`, ReDoc at `/api/v1/redoc`, and OpenAPI at `/api/v1/openapi.json`.
 
 Follow the [quickstart](quickstart.md) for SQLite development or the PostgreSQL
 Docker Compose stack. The [review stack](review.md) ends at `DEV-7`. Assignments 4 and
@@ -12,10 +12,10 @@ Docker Compose stack. The [review stack](review.md) ends at `DEV-7`. Assignments
 
 | Brief requirement | Implementation |
 | --- | --- |
-| Course catalog | Public, published courses; title search and pagination |
+| Course catalog | Authenticated published courses; title search and pagination |
 | Course, lesson, and test data model | SQLAlchemy models, foreign keys, constraints, and Alembic migration |
 | User registration and authentication | Student registration, login, bearer sessions, refresh rotation, password changes, logout |
-| Administrator CRUD | Separate course, lesson, and question endpoints under `/v1/admin` |
+| Administrator CRUD | Separate course, lesson, and question endpoints under `/api/v1/admin` |
 | Sequential course completion | Enrollment and prerequisites checked for every lesson read, completion, and test submission |
 | Previously learned content | Completed lessons remain accessible for revision |
 | Automatic test grading | Server-side answer validation, score calculation, passing threshold, and attempt history |
@@ -42,11 +42,11 @@ through `LEARNING_ADMIN_PASSWORD` in the command's environment. Existing account
 are never silently promoted or overwritten.
 
 ```bash
-curl --fail-with-body http://127.0.0.1:8000/v1/auth/register \
+curl --fail-with-body http://127.0.0.1:8000/api/v1/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"username":"student","first_name":"Иван","last_name":"Ли","password":"a unique long example password"}'
 
-curl --fail-with-body http://127.0.0.1:8000/v1/auth/login \
+curl --fail-with-body http://127.0.0.1:8000/api/v1/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"username":"student","password":"a unique long example password"}'
 ```
@@ -63,33 +63,35 @@ hashes. Access tokens expire after 15 minutes and refresh tokens after 7 days by
 default. `ACCESS_TOKEN_SECONDS` and `REFRESH_TOKEN_SECONDS` configure those limits.
 
 Refresh tokens are single use: refresh replaces both tokens and invalidates the
-old access token. Logout revokes the current token pair. A password change checks
+old access token. Reusing a consumed refresh token revokes its entire family,
+including replacement tokens. Refresh retains the original absolute expiry.
+Logout revokes the current family. A password change checks
 the current password and revokes every session; log in again afterward.
 
 | Method | Path | Request / purpose |
 | --- | --- | --- |
-| POST | `/v1/auth/register` | `username`, `first_name`, `last_name`, `password`; returns 201 |
-| POST | `/v1/auth/login` | `username`, `password`; returns a token pair |
-| POST | `/v1/auth/refresh` | `refresh_token`; rotates the token pair |
-| POST | `/v1/auth/change-password` | `current_password`, `new_password`; returns 204 |
-| POST | `/v1/auth/logout` | Revoke current session; returns 204 |
-| GET | `/v1/me` | Current user's public profile |
+| POST | `/api/v1/auth/register` | `username`, `first_name`, `last_name`, `password`; returns 201 |
+| POST | `/api/v1/auth/login` | `username`, `password`; returns a token pair |
+| POST | `/api/v1/auth/refresh` | `refresh_token`; rotates the token pair |
+| POST | `/api/v1/auth/change-password` | `current_password`, `new_password`; returns 204 |
+| POST | `/api/v1/auth/logout` | Revoke current session; returns 204 |
+| GET | `/api/v1/me` | Current user's public profile |
 
 ## Administrator API
 
-Every `/v1/admin` operation requires an administrator access token. `POST` returns
+Every `/api/v1/admin` operation requires an administrator access token. `POST` returns
 201, `GET` and `PUT` return 200, and successful `DELETE` returns 204. Updates use
 full `PUT` bodies; omitted optional fields take their defaults.
 
 | Resource | Collection operations | Individual operations |
 | --- | --- | --- |
-| Courses | `GET/POST /v1/admin/courses` | `GET/PUT/DELETE /v1/admin/courses/{course_id}` |
-| Lessons | `GET/POST /v1/admin/courses/{course_id}/lessons` | `GET/PUT/DELETE /v1/admin/lessons/{lesson_id}` |
-| Questions | `GET/POST /v1/admin/lessons/{lesson_id}/questions` | `GET/PUT/DELETE /v1/admin/questions/{question_id}` |
+| Courses | `GET/POST /api/v1/admin/courses` | `GET/PUT/DELETE /api/v1/admin/courses/{course_id}` |
+| Lessons | `GET/POST /api/v1/admin/courses/{course_id}/lessons` | `GET/PUT/DELETE /api/v1/admin/lessons/{lesson_id}` |
+| Questions | `GET/POST /api/v1/admin/lessons/{lesson_id}/questions` | `GET/PUT/DELETE /api/v1/admin/questions/{question_id}` |
 
 A course starts unpublished. Create it with `title`, optional `description`, and
 `passing_score` (1–100, default 70). Add lessons before publishing it through
-`PUT /v1/admin/courses/{id}` with `published: true`. Course lists accept an optional
+`PUT /api/v1/admin/courses/{id}` with `published: true`. Course lists accept an optional
 `published` filter.
 
 A lesson has `title`, `description`, nonempty text `content`, positive `position`,
@@ -119,18 +121,18 @@ last lesson.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/v1/courses` | Public published catalog; `search`, `limit`, `offset` |
-| GET | `/v1/courses/{course_id}` | Public course description |
-| POST | `/v1/courses/{course_id}/enroll` | Enroll current user; returns 201 and progress |
-| GET | `/v1/courses/{course_id}/lessons` | Enrolled user's lesson outline with unlocked/completed flags |
-| GET | `/v1/lessons/{lesson_id}` | Accessible lesson content and questions without answer keys |
-| POST | `/v1/lessons/{lesson_id}/complete` | Complete a lesson without a test, or return existing completion |
-| POST | `/v1/lessons/{lesson_id}/attempts` | Submit and grade all questions; returns 201 |
-| GET | `/v1/me/courses` | Paginated enrolled courses with progress |
-| GET | `/v1/me/courses/{course_id}/progress` | Progress and next lesson for one enrollment |
-| GET | `/v1/me/attempts` | Private grade history; optional `course_id` and `lesson_id` filters |
+| GET | `/api/v1/courses` | Authenticated published catalog; `search`, `limit`, `offset` |
+| GET | `/api/v1/courses/{course_id}` | Authenticated course description |
+| POST | `/api/v1/courses/{course_id}/enroll` | Enroll current user; returns 201 and progress |
+| GET | `/api/v1/courses/{course_id}/lessons` | Enrolled user's lesson outline with unlocked/completed flags |
+| GET | `/api/v1/lessons/{lesson_id}` | Accessible lesson content and questions without answer keys |
+| POST | `/api/v1/lessons/{lesson_id}/complete` | Complete a lesson without a test, or return existing completion |
+| POST | `/api/v1/lessons/{lesson_id}/attempts` | Submit and grade all questions; returns 201 |
+| GET | `/api/v1/me/courses` | Paginated enrolled courses with progress |
+| GET | `/api/v1/me/courses/{course_id}/progress` | Progress and next lesson for one enrollment |
+| GET | `/api/v1/me/attempts` | Private grade history; optional `course_id` and `lesson_id` filters |
 
-Only the catalog and public course descriptions are anonymous. Enrollment is
+All catalog, course and account operations require authentication. Enrollment is
 required to see lesson content. The first lesson is unlocked immediately; all
 earlier lessons must be complete to access a later lesson. The outline never
 exposes locked content. Completed lessons remain accessible.
@@ -162,10 +164,10 @@ outline. Grades and practice quizzes are listed newest first.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| POST | `/v1/me/practice-quizzes` | Generate with `course_id` and `question_count` (1–10, default 5) |
-| GET | `/v1/me/practice-quizzes` | Current user's paginated practice history |
-| GET | `/v1/me/practice-quizzes/{quiz_id}` | Retrieve a private quiz |
-| POST | `/v1/me/practice-quizzes/{quiz_id}/submit` | Submit one answer per generated question |
+| POST | `/api/v1/me/practice-quizzes` | Generate with `course_id` and `question_count` (1–10, default 5) |
+| GET | `/api/v1/me/practice-quizzes` | Current user's paginated practice history |
+| GET | `/api/v1/me/practice-quizzes/{quiz_id}` | Retrieve a private quiz |
+| POST | `/api/v1/me/practice-quizzes/{quiz_id}/submit` | Submit one answer per generated question |
 
 At least one lesson must be completed. Generated questions use their own IDs
 within the practice quiz and identify a `source_lesson_id`. Answer keys remain
@@ -208,7 +210,7 @@ transactions that commit before a response is sent or roll back on failure.
 Migrations are packaged with the service and run with `python -m app init-db`.
 The API never automatically creates or upgrades a schema. See the
 [quickstart](quickstart.md#docker-compose) for the Compose stack in `infra/`. In Kubernetes,
-provide the `learning-platform` Secret with a `database-url` key and run the
+provide the `learning-platform` Secret with `database-url` and `rate-limit-storage-uri` keys and run the
 `services/app/k8s/migration-job.yaml` job with the same release image before
 rolling out the deployment. Set the job image as well as the Kustomize image;
 the standalone job is not part of the deployment's Kustomization.
@@ -287,3 +289,6 @@ tests verify that liveness remains responsive while those operations are pending
 
 AI requests use HTTPX `AsyncClient`; a regression test checks liveness while
 a provider response is pending. No live provider calls are made in tests.
+
+Assignment 9 hardening, read-only accounts, TLS setup, and security scans are documented
+in [Security](security.md).

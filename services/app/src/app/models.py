@@ -16,7 +16,9 @@ class Base(DeclarativeBase):
 
 class User(Base):
     __tablename__ = "users"
-    __table_args__ = (CheckConstraint("role IN ('student', 'admin')", name="ck_user_role"),)
+    __table_args__ = (
+        CheckConstraint("role IN ('student', 'admin', 'readonly')", name="ck_user_role"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     username: Mapped[str] = mapped_column(String(50), unique=True)
@@ -34,6 +36,8 @@ class AuthSession(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     access_hash: Mapped[str] = mapped_column(String(64), unique=True)
     refresh_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    family_id: Mapped[str] = mapped_column(String(64), index=True)
+    revoked_at: Mapped[int | None]
     access_expires_at: Mapped[int]
     refresh_expires_at: Mapped[int]
 

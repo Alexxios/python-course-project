@@ -21,7 +21,7 @@ commit remains in history, with async support added as a follow-up commit.
 
 The shared database schema and dependency lock are introduced in `DEV-2`; subsequent branches enable their
 respective routes. All business routers live under `src/app/routers/v1/`, with
-the `/v1` prefix registered once in that package. Infrastructure probes stay in
+the `/api/v1` prefix registered once in that package. Infrastructure probes stay in
 `routers/health.py` at their existing URLs.
 
 App tests are split into `services/app/tests/unit/` and

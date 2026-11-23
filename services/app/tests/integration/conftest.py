@@ -33,7 +33,7 @@ def postgres_url():
 @pytest.fixture(scope="session")
 def application_factory(postgres_url):
     @asynccontextmanager
-    async def create(*, migrate=True):
+    async def create(*, migrate=True, **settings):
         # Each call also isolates a Hypothesis example on its own asyncio loop.
         schema = "test_" + uuid4().hex
         admin_engine = create_database(postgres_url)
@@ -48,6 +48,7 @@ def application_factory(postgres_url):
                     settings=Settings(
                         database_url=url.render_as_string(hide_password=False),
                         quiz_generator="local",
+                        **{"rate_limit_enabled": False, "docs_enabled": True, **settings},
                     )
                 )
                 try:

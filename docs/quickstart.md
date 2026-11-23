@@ -1,7 +1,7 @@
 # Developer quickstart
 
 The selected final-project theme is **Учебная платформа**. The business API and
-interactive documentation are versioned under `/v1`. Earlier homework solutions
+interactive documentation are versioned under `/api/v1`. Earlier homework solutions
 remain on the `ASSIGNMENT-4` and `ASSIGNMENT-6` branches.
 
 ## Local development
@@ -15,16 +15,16 @@ just bootstrap
 uv run pre-commit install
 uv run --package app python -m app init-db
 uv run --package app python -m app create-admin --username admin --first-name Admin --last-name User
-uv run --package app uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir services/app/src
+DOCS_ENABLED=true uv run --package app uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload --reload-dir services/app/src
 ```
 
 The administrator command prompts for a password of 12 to 128 characters. No
-default administrator is created. Open <http://127.0.0.1:8000/v1/docs>, call
-`POST /v1/auth/login` with your username and password, and paste the returned
+default administrator is created. Open <http://127.0.0.1:8000/api/v1/docs>, call
+`POST /api/v1/auth/login` with your username and password, and paste the returned
 access token into **Authorize**. Use the administration endpoints to create a
 course, its ordered lessons, and test questions, then publish the course.
 
-Register a separate student with `POST /v1/auth/register`, log in as that student,
+Register a separate student with `POST /api/v1/auth/register`, log in as that student,
 enroll in a published course, and progress through its lessons. The
 [API guide](platform.md) describes every endpoint and the grading rules.
 
@@ -89,9 +89,9 @@ The database volume is retained when the stack is stopped.
 ## Check the service
 
 ```bash
-curl --fail http://127.0.0.1:8000/health/live
-curl --fail http://127.0.0.1:8000/health/ready
-curl --fail http://127.0.0.1:8000/v1/courses
+curl --fail http://127.0.0.1:8000/api/v1/health/live
+curl --fail http://127.0.0.1:8000/api/v1/health/ready
+curl --fail http://127.0.0.1:8000/api/v1/courses -H "Authorization: Bearer $ACCESS_TOKEN"
 just check
 ```
 

@@ -1,0 +1,61 @@
+rules:
+  - id: no-disabled-tls-verification
+    languages: [python]
+    severity: ERROR
+    message: Keep certificate verification enabled for HTTP clients.
+    pattern-either:
+      - pattern: $CALL(..., verify=False, ...)
+      - pattern: ssl._create_unverified_context(...)
+  - id: no-debug-server
+    languages: [python]
+    severity: ERROR
+    message: Debug mode can disclose credentials and application internals.
+    pattern-either:
+      - pattern: FastAPI(..., debug=True, ...)
+      - pattern: $APP.run(..., debug=True, ...)
+  - id: no-shell-command-interpolation
+    languages: [python]
+    severity: ERROR
+    message: Pass argument arrays to subprocess without a shell.
+    pattern-either:
+      - pattern: subprocess.$METHOD(..., shell=True, ...)
+      - pattern: os.system(...)
+  - id: no-interpolated-sql
+    languages: [python]
+    severity: ERROR
+    message: Bind SQL values using SQLAlchemy parameters.
+    pattern-either:
+      - pattern: text(f"...")
+      - pattern: text($SQL % $VALUES)
+      - pattern: text($SQL.format(...))
+      - pattern: $DB.exec_driver_sql(f"...", ...)
+  - id: no-executable-input
+    languages: [python]
+    severity: ERROR
+    message: Never evaluate input as Python code.
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: exec(...)
+  - id: no-insecure-token-randomness
+    languages: [python]
+    severity: ERROR
+    message: Use secrets for security tokens; random is predictable.
+    paths:
+      include: ["**/security.py", "**/auth.py"]
+    pattern: random.$METHOD(...)
+  - id: no-unverified-jwt
+    languages: [python]
+    severity: ERROR
+    message: Always verify signed tokens.
+    pattern-either:
+      - pattern: |
+          jwt.decode(..., options={..., "verify_signature": False, ...}, ...)
+      - pattern: jwt.decode(..., verify=False, ...)
+  - id: no-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Use safe, schema-validated deserialization.
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: yaml.unsafe_load(...)

@@ -15,6 +15,7 @@ from app.learning import (
     questions_for,
 )
 from app.models import Attempt, Course, Enrollment
+from app.rate_limit import RateLimitedRoute
 from app.schemas import (
     AttemptView,
     CourseView,
@@ -29,7 +30,7 @@ from app.schemas import (
     UserView,
 )
 
-router = APIRouter(tags=["learning"])
+router = APIRouter(route_class=RateLimitedRoute, tags=["learning"])
 
 
 @router.get("/courses", response_model=Page[CourseView])

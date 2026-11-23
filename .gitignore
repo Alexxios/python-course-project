@@ -57,3 +57,6 @@ site/
 /assignments/
 **/data/appeals/
 **/learning.sqlite3*
+
+# Generated TLS material
+/infra/nginx/certs/
