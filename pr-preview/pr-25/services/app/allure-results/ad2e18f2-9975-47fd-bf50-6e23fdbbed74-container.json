@@ -1,0 +1,1 @@
+{"uuid": "c662d54f-44d3-4fd2-8bd7-14cf1e5fb04e", "children": ["30c682e8-cfed-42f8-ae3c-736fa19cecb5"], "befores": [{"name": "anyio_backend", "status": "passed", "start": 1796025520397, "stop": 1796025520397}], "afters": [{"name": "anyio_backend::<lambda>", "start": 1796025520774}], "start": 1796025520397, "stop": 1796025520774}
