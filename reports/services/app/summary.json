@@ -10,25 +10,25 @@
     "tests": {
       "schemaVersion": 1,
       "label": "tests",
-      "message": "159 passed",
+      "message": "172 passed",
       "color": "brightgreen"
     },
     "coverage": {
       "schemaVersion": 1,
       "label": "coverage",
-      "message": "97.5%",
+      "message": "97.2%",
       "color": "brightgreen"
     }
   },
   "tests": {
-    "passed": 159,
+    "passed": 172,
     "failed": 0,
     "skipped": 0
   },
   "coverage": {
-    "covered": 885,
-    "total": 908,
-    "percent": 97.4669603524229
+    "covered": 1058,
+    "total": 1089,
+    "percent": 97.15335169880625
   },
   "has_coverage": true,
   "has_allure": true,

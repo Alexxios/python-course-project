@@ -1,0 +1,804 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Учебная платформа: final Python project with an API under /api/v1.">
+      
+      
+      
+      
+        <link rel="prev" href="../platform/">
+      
+      
+        <link rel="next" href="../review/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Security - Python Course Project</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#assignment-9-authentication-and-security" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Python Course Project" class="md-header__button md-logo" aria-label="Python Course Project" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Python Course Project
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Security
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Python Course Project" class="md-nav__button md-logo" aria-label="Python Course Project" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Python Course Project
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platform/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Learning platform API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#access-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Access policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#request-defenses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request defenses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#https-with-nginx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTTPS with nginx
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#static-analysis-and-dynamic-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static analysis and dynamic tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Review branches
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development tools
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ci-reports/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CI reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#access-policy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Access policy
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#request-defenses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Request defenses
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#https-with-nginx" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        HTTPS with nginx
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#static-analysis-and-dynamic-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Static analysis and dynamic tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="assignment-9-authentication-and-security">Assignment 9: authentication and security</h1>
+<p><code>ASSIGNMENT-9</code> extends the main learning platform. Every router, including internal
+health probes, is a child of <code>/api/v1</code>. The old <code>/v1</code> and <code>/health</code> URLs are removed.</p>
+<h2 id="access-policy">Access policy</h2>
+<p>Registration, login and refresh are the public authentication entry points. All
+business routes, including the course catalog, require a valid bearer access token.
+The business router applies authentication and write authorization centrally.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Read access</th>
+<th>Write access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>student</code></td>
+<td>Published catalog, own account and enrolled content</td>
+<td>Enrollment, learning progress, submissions, own practice</td>
+</tr>
+<tr>
+<td><code>readonly</code></td>
+<td>Same resource/ownership checks as students</td>
+<td>No business mutations</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td>Student resources plus administrative catalog</td>
+<td>Course, lesson and question administration, plus learning operations</td>
+</tr>
+</tbody>
+</table>
+<p>Registration always creates a student and rejects a supplied role. Set a role
+through the operator CLI; this revokes all of that user's sessions immediately:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--package<span class="w"> </span>app<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>app<span class="w"> </span>set-role<span class="w"> </span>--username<span class="w"> </span>reader<span class="w"> </span>--role<span class="w"> </span><span class="nb">readonly</span>
+</code></pre></div>
+<p>A read-only user can still log in, rotate tokens, change their password and log out.
+Existing enrollments remain readable after a role change. The role does not grant
+access to other users' data, draft courses or locked lessons.</p>
+<p>Passwords use Argon2id with 12–128-character input bounds. Access and refresh tokens
+are random, independent opaque credentials; only SHA-256 digests are stored.
+Unknown-user and bad-password login errors are identical, including the password
+verification work. Password operations run in worker threads.</p>
+<p>Refresh rotates both tokens and retains the family's original absolute deadline.
+Replaying a consumed refresh token revokes the entire family, including its latest
+access/refresh pair. Clients must serialize refresh calls; two simultaneous calls
+are treated as reuse and require a new login. Other login families are independent.
+Logout revokes the family even if a refresh already passed authentication and is
+waiting on a lock. Password and role changes revoke all sessions. Expired family
+records are pruned when issuing tokens for that user.</p>
+<p>Migration <code>0002_auth_hardening</code> preserves existing users and sessions. Apply it
+before starting the new API (<code>python -m app init-db</code>). SQLite table rebuilds run
+with foreign-key enforcement temporarily disabled on the migration connection,
+validate all foreign keys before commit, and re-enable enforcement afterward.
+Downgrade refuses to silently turn existing read-only accounts into writers.</p>
+<h2 id="request-defenses">Request defenses</h2>
+<p>SlowAPI enforces limits per client IP and endpoint: 120 requests/minute by default,
+5/minute for registration, login and password changes, and 30/minute for refresh
+and logout. Exceeding a limit returns 429 with <code>Retry-After</code>. Checks run before body
+validation and dependencies through <code>RateLimitedRoute</code>, because stock SlowAPI
+middleware cannot resolve this FastAPI version's nested included routers.
+Redis operations run in a worker thread; backend failures fail closed with 503.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default / use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RATE_LIMIT_ENABLED</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td><code>RATE_LIMIT_DEFAULT</code></td>
+<td><code>120/minute</code></td>
+</tr>
+<tr>
+<td><code>RATE_LIMIT_AUTH</code></td>
+<td><code>5/minute</code></td>
+</tr>
+<tr>
+<td><code>RATE_LIMIT_REFRESH</code></td>
+<td><code>30/minute</code></td>
+</tr>
+<tr>
+<td><code>RATE_LIMIT_STORAGE_URI</code></td>
+<td><code>memory://</code> for one-process local development; Compose uses <code>redis://redis:6379/1</code></td>
+</tr>
+<tr>
+<td><code>ALLOWED_HOSTS</code></td>
+<td>JSON array; local defaults only; configure the actual hostname for deployment</td>
+</tr>
+<tr>
+<td><code>DOCS_ENABLED</code></td>
+<td><code>false</code>; enable explicitly for local Swagger/ReDoc/OpenAPI</td>
+</tr>
+<tr>
+<td><code>ACCESS_TOKEN_SECONDS</code> / <code>REFRESH_TOKEN_SECONDS</code></td>
+<td><code>900</code> / <code>604800</code>; access expiry never exceeds the family deadline</td>
+</tr>
+</tbody>
+</table>
+<p>The API ignores forwarding headers unless Uvicorn trusts the connecting proxy.
+The HTTPS overlay trusts only nginx's fixed private IP. nginx replaces incoming
+forwarding headers with the actual peer IP and TLS scheme; the API has no published
+host port. Keep Redis on a private network and use a shared Redis service for
+multiple API processes. Kubernetes examples require a <code>rate-limit-storage-uri</code>
+Secret key and configured allowed hosts; probes supply <code>Host: localhost</code>.</p>
+<p>All responses, including validation errors and unhandled 500s, receive <code>nosniff</code>,
+frame denial, a restrictive CSP, no-referrer, restricted browser permissions, and
+<code>Cache-Control: no-store</code>. HSTS is emitted only for HTTPS. Auth uses explicit bearer
+headers, not ambient cookies; no cookie-based session or credentialed cross-origin
+access is enabled. Developer docs have a separate CSP for their CDN assets and
+inline bootstrap. Production docs are disabled.</p>
+<p>Health probes are the operational exception to authentication and rate limits;
+liveness must remain independent of Redis. They are versioned,
+return only status, and are blocked at nginx. Probe the API internally from Compose
+or Kubernetes. These endpoints are not part of the public business API.</p>
+<h2 id="https-with-nginx">HTTPS with nginx</h2>
+<p>Requires Docker Compose 2.24.4 or later for the <code>!reset</code> port override. Generate an
+untrusted local development certificate, then start the HTTPS stack:</p>
+<div class="highlight"><pre><span></span><code>bash<span class="w"> </span>scripts/dev-certificate.sh
+docker<span class="w"> </span>compose<span class="w"> </span>--env-file<span class="w"> </span>.env.example<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span>infra/docker-compose.yml<span class="w"> </span>-f<span class="w"> </span>infra/docker-compose.dev.yml<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-f<span class="w"> </span>infra/docker-compose.https.yml<span class="w"> </span>up<span class="w"> </span>--build<span class="w"> </span>-d<span class="w"> </span>nginx
+curl<span class="w"> </span>--cacert<span class="w"> </span>infra/nginx/certs/fullchain.pem<span class="w"> </span>https://localhost:8443/api/v1/me
+</code></pre></div>
+<p>The last command should return 401. HTTP on port 8080 redirects with 308 to the
+configured HTTPS hostname and port. Configure <code>SERVER_NAME</code>, <code>HTTP_PORT</code>,
+<code>HTTPS_PORT</code>, and <code>BIND_ADDRESS</code> for deployment. Mount a CA-issued <code>fullchain.pem</code>
+and <code>privkey.pem</code> through an absolute <code>TLS_CERT_DIR</code>; production certificates and
+renewal are operator-managed. Reload nginx after renewal. The certificate helper
+refuses to overwrite existing keys and generated certificates are ignored by Git
+and the image build context.</p>
+<p>TLS 1.2 permits only ECDHE AEAD cipher suites; TLS 1.3 uses OpenSSL's modern default
+suites. TLS 1.0/1.1, session tickets and early data are disabled. HSTS has a one-year
+max-age. nginx limits bodies to 1 MiB, bounds request timeouts, disables compression,
+returns JSON error bodies, adds headers even to its own errors, and hides upstream server/version information.
+Access logs omit query strings and request/response bodies.</p>
+<p>The base Compose stack's database credentials are development defaults. Configure
+real database credentials and CA certificates before exposing an instance.</p>
+<h2 id="static-analysis-and-dynamic-tests">Static analysis and dynamic tests</h2>
+<div class="highlight"><pre><span></span><code>just<span class="w"> </span>security-static
+just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>services/app
+just<span class="w"> </span>security-zap
+</code></pre></div>
+<p>Bandit scans runtime Python code without blanket rule exclusions. Semgrep 1.186.0
+runs repository-owned rules for disabled TLS verification, debug servers, shell
+execution, interpolated SQL, executable input, insecure token randomness,
+unverified JWTs and unsafe deserialization. Both fail on findings or scanner errors.
+Reports are written to <code>reports/security/</code>.</p>
+<p>ZAP uses a separate Compose project with temporary PostgreSQL data and no host
+ports. The runner seeds administrator, student and read-only accounts, published
+content, enrollments, completed lessons and practice quizzes. It verifies the HTTPS
+redirect, headers, request-size limit, private probes, role restrictions, TLS 1.2/1.3
+success and TLS 1.0/1.1 rejection before scanning.</p>
+<p>The scanner image is pinned by digest and starts with <code>-silent</code> to use its bundled
+add-ons without downloading updates. Each scanner process has a 20-minute timeout.
+Three OpenAPI-driven active scans cover public authentication, student operations
+and administrator operations through nginx. Authenticated specifications omit
+session lifecycle endpoints so the scanner cannot log itself out; API regression
+tests cover their successful and adversarial behavior. Disposable bearer tokens
+are injected only for the nginx target. DAST limits are deliberately raised so
+scanner requests reach application logic; normal limits, malformed input and
+spoofed forwarding headers are tested separately. Specs are exported offline while
+production schema endpoints remain disabled. ZAP's packaged scanner accepts the
+self-signed test endpoint; the TLS smoke tests verify the generated certificate.</p>
+<p>The runner fails on warnings, findings, setup failures and scanner errors. Only DOM-based XSS is excluded because production
+serves JSON with docs disabled; reflected XSS and server-side injection rules remain
+enabled. Timestamp disclosure is informational because UTC lifecycle timestamps
+are documented API response fields. There are no blanket alert suppressions. Reports include HTML, JSON, Markdown, edge
+check results and container logs under <code>reports/security/zap/</code>. Temporary credential
+files and the entire disposable stack are removed on exit. Active scanning mutates
+test data: the script has a fixed local target and cannot target a production URL.
+For scan-policy-only iterations after building the current API image, use
+<code>ZAP_SKIP_BUILD=1 just security-zap</code>; the default always builds the app.
+The <code>Security checks</code> workflow runs static analysis and ZAP on PRs and pushes to
+<code>main</code> or <code>ASSIGNMENT-9</code>.</p>
+<p>Reference documentation: <a href="https://slowapi.readthedocs.io/en/stable/">SlowAPI</a>,
+<a href="https://nginx.org/en/docs/http/ngx_http_ssl_module.html">nginx TLS</a>,
+<a href="https://bandit.readthedocs.io/en/latest/config.html">Bandit</a>,
+<a href="https://semgrep.dev/docs/cli-reference">Semgrep CLI</a>,
+<a href="https://www.zaproxy.org/docs/docker/api-scan/">ZAP API scans</a>, and
+<a href="https://www.zaproxy.org/docs/desktop/start/features/authentication/">ZAP authentication headers</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

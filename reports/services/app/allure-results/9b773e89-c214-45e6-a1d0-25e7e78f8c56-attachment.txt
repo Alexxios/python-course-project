@@ -1,0 +1,1 @@
+WARNING  slowapi:extension.py:515 ratelimit 2 per 1 minute (127.0.0.1) exceeded at endpoint: app.routers.v1.auth.login

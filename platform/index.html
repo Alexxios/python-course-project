@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Учебная платформа: final Python project with an API under /v1.">
+        <meta name="description" content="Учебная платформа: final Python project with an API under /api/v1.">
       
       
       
@@ -14,7 +14,7 @@
         <link rel="prev" href="../quickstart/">
       
       
-        <link rel="next" href="../review/">
+        <link rel="next" href="../security/">
       
       
         
@@ -414,6 +414,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../review/" class="md-nav__link">
         
   
@@ -621,8 +648,8 @@
 
 <h1 id="api-v1">Учебная платформа: API v1</h1>
 <p>The final project implements theme 5 from the course brief: a backend for a
-learning platform. All business endpoints are under <code>/v1</code>. Interactive docs are
-at <code>/v1/docs</code>, ReDoc at <code>/v1/redoc</code>, and OpenAPI at <code>/v1/openapi.json</code>.</p>
+learning platform. All business endpoints are under <code>/api/v1</code>. With <code>DOCS_ENABLED=true</code>, interactive docs are
+at <code>/api/v1/docs</code>, ReDoc at <code>/api/v1/redoc</code>, and OpenAPI at <code>/api/v1/openapi.json</code>.</p>
 <p>Follow the <a href="../quickstart/">quickstart</a> for SQLite development or the PostgreSQL
 Docker Compose stack. The <a href="../review/">review stack</a> ends at <code>DEV-7</code>. Assignments 4 and
 6 remain on their dedicated remote branches.</p>
@@ -637,7 +664,7 @@ Docker Compose stack. The <a href="../review/">review stack</a> ends at <code>DE
 <tbody>
 <tr>
 <td>Course catalog</td>
-<td>Public, published courses; title search and pagination</td>
+<td>Authenticated published courses; title search and pagination</td>
 </tr>
 <tr>
 <td>Course, lesson, and test data model</td>
@@ -649,7 +676,7 @@ Docker Compose stack. The <a href="../review/">review stack</a> ends at <code>DE
 </tr>
 <tr>
 <td>Administrator CRUD</td>
-<td>Separate course, lesson, and question endpoints under <code>/v1/admin</code></td>
+<td>Separate course, lesson, and question endpoints under <code>/api/v1/admin</code></td>
 </tr>
 <tr>
 <td>Sequential course completion</td>
@@ -692,11 +719,11 @@ clients cannot choose their role. Provision an administrator using the CLI:</p>
 <p>The command prompts for a password. For noninteractive provisioning, supply it
 through <code>LEARNING_ADMIN_PASSWORD</code> in the command's environment. Existing accounts
 are never silently promoted or overwritten.</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>--fail-with-body<span class="w"> </span>http://127.0.0.1:8000/v1/auth/register<span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>--fail-with-body<span class="w"> </span>http://127.0.0.1:8000/api/v1/auth/register<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"username":"student","first_name":"Иван","last_name":"Ли","password":"a unique long example password"}'</span>
 
-curl<span class="w"> </span>--fail-with-body<span class="w"> </span>http://127.0.0.1:8000/v1/auth/login<span class="w"> </span><span class="se">\</span>
+curl<span class="w"> </span>--fail-with-body<span class="w"> </span>http://127.0.0.1:8000/api/v1/auth/login<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-H<span class="w"> </span><span class="s1">'Content-Type: application/json'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-d<span class="w"> </span><span class="s1">'{"username":"student","password":"a unique long example password"}'</span>
 </code></pre></div>
@@ -710,7 +737,9 @@ SHA-256 token digests are stored in the database. Responses never contain passwo
 hashes. Access tokens expire after 15 minutes and refresh tokens after 7 days by
 default. <code>ACCESS_TOKEN_SECONDS</code> and <code>REFRESH_TOKEN_SECONDS</code> configure those limits.</p>
 <p>Refresh tokens are single use: refresh replaces both tokens and invalidates the
-old access token. Logout revokes the current token pair. A password change checks
+old access token. Reusing a consumed refresh token revokes its entire family,
+including replacement tokens. Refresh retains the original absolute expiry.
+Logout revokes the current family. A password change checks
 the current password and revokes every session; log in again afterward.</p>
 <table>
 <thead>
@@ -723,38 +752,38 @@ the current password and revokes every session; log in again afterward.</p>
 <tbody>
 <tr>
 <td>POST</td>
-<td><code>/v1/auth/register</code></td>
+<td><code>/api/v1/auth/register</code></td>
 <td><code>username</code>, <code>first_name</code>, <code>last_name</code>, <code>password</code>; returns 201</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/v1/auth/login</code></td>
+<td><code>/api/v1/auth/login</code></td>
 <td><code>username</code>, <code>password</code>; returns a token pair</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/v1/auth/refresh</code></td>
+<td><code>/api/v1/auth/refresh</code></td>
 <td><code>refresh_token</code>; rotates the token pair</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/v1/auth/change-password</code></td>
+<td><code>/api/v1/auth/change-password</code></td>
 <td><code>current_password</code>, <code>new_password</code>; returns 204</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/v1/auth/logout</code></td>
+<td><code>/api/v1/auth/logout</code></td>
 <td>Revoke current session; returns 204</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/v1/me</code></td>
+<td><code>/api/v1/me</code></td>
 <td>Current user's public profile</td>
 </tr>
 </tbody>
 </table>
 <h2 id="administrator-api">Administrator API</h2>
-<p>Every <code>/v1/admin</code> operation requires an administrator access token. <code>POST</code> returns
+<p>Every <code>/api/v1/admin</code> operation requires an administrator access token. <code>POST</code> returns
 201, <code>GET</code> and <code>PUT</code> return 200, and successful <code>DELETE</code> returns 204. Updates use
 full <code>PUT</code> bodies; omitted optional fields take their defaults.</p>
 <table>
@@ -768,24 +797,24 @@ full <code>PUT</code> bodies; omitted optional fields take their defaults.</p>
 <tbody>
 <tr>
 <td>Courses</td>
-<td><code>GET/POST /v1/admin/courses</code></td>
-<td><code>GET/PUT/DELETE /v1/admin/courses/{course_id}</code></td>
+<td><code>GET/POST /api/v1/admin/courses</code></td>
+<td><code>GET/PUT/DELETE /api/v1/admin/courses/{course_id}</code></td>
 </tr>
 <tr>
 <td>Lessons</td>
-<td><code>GET/POST /v1/admin/courses/{course_id}/lessons</code></td>
-<td><code>GET/PUT/DELETE /v1/admin/lessons/{lesson_id}</code></td>
+<td><code>GET/POST /api/v1/admin/courses/{course_id}/lessons</code></td>
+<td><code>GET/PUT/DELETE /api/v1/admin/lessons/{lesson_id}</code></td>
 </tr>
 <tr>
 <td>Questions</td>
-<td><code>GET/POST /v1/admin/lessons/{lesson_id}/questions</code></td>
-<td><code>GET/PUT/DELETE /v1/admin/questions/{question_id}</code></td>
+<td><code>GET/POST /api/v1/admin/lessons/{lesson_id}/questions</code></td>
+<td><code>GET/PUT/DELETE /api/v1/admin/questions/{question_id}</code></td>
 </tr>
 </tbody>
 </table>
 <p>A course starts unpublished. Create it with <code>title</code>, optional <code>description</code>, and
 <code>passing_score</code> (1–100, default 70). Add lessons before publishing it through
-<code>PUT /v1/admin/courses/{id}</code> with <code>published: true</code>. Course lists accept an optional
+<code>PUT /api/v1/admin/courses/{id}</code> with <code>published: true</code>. Course lists accept an optional
 <code>published</code> filter.</p>
 <p>A lesson has <code>title</code>, <code>description</code>, nonempty text <code>content</code>, positive <code>position</code>,
 and optional HTTP(S) <code>video_url</code>. Positions are unique within the course and need
@@ -817,57 +846,57 @@ last lesson.</p>
 <tbody>
 <tr>
 <td>GET</td>
-<td><code>/v1/courses</code></td>
-<td>Public published catalog; <code>search</code>, <code>limit</code>, <code>offset</code></td>
+<td><code>/api/v1/courses</code></td>
+<td>Authenticated published catalog; <code>search</code>, <code>limit</code>, <code>offset</code></td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/v1/courses/{course_id}</code></td>
-<td>Public course description</td>
+<td><code>/api/v1/courses/{course_id}</code></td>
+<td>Authenticated course description</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/v1/courses/{course_id}/enroll</code></td>
+<td><code>/api/v1/courses/{course_id}/enroll</code></td>
 <td>Enroll current user; returns 201 and progress</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/v1/courses/{course_id}/lessons</code></td>
+<td><code>/api/v1/courses/{course_id}/lessons</code></td>
 <td>Enrolled user's lesson outline with unlocked/completed flags</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/v1/lessons/{lesson_id}</code></td>
+<td><code>/api/v1/lessons/{lesson_id}</code></td>
 <td>Accessible lesson content and questions without answer keys</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/v1/lessons/{lesson_id}/complete</code></td>
+<td><code>/api/v1/lessons/{lesson_id}/complete</code></td>
 <td>Complete a lesson without a test, or return existing completion</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/v1/lessons/{lesson_id}/attempts</code></td>
+<td><code>/api/v1/lessons/{lesson_id}/attempts</code></td>
 <td>Submit and grade all questions; returns 201</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/v1/me/courses</code></td>
+<td><code>/api/v1/me/courses</code></td>
 <td>Paginated enrolled courses with progress</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/v1/me/courses/{course_id}/progress</code></td>
+<td><code>/api/v1/me/courses/{course_id}/progress</code></td>
 <td>Progress and next lesson for one enrollment</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/v1/me/attempts</code></td>
+<td><code>/api/v1/me/attempts</code></td>
 <td>Private grade history; optional <code>course_id</code> and <code>lesson_id</code> filters</td>
 </tr>
 </tbody>
 </table>
-<p>Only the catalog and public course descriptions are anonymous. Enrollment is
+<p>All catalog, course and account operations require authentication. Enrollment is
 required to see lesson content. The first lesson is unlocked immediately; all
 earlier lessons must be complete to access a later lesson. The outline never
 exposes locked content. Completed lessons remain accessible.</p>
@@ -900,22 +929,22 @@ outline. Grades and practice quizzes are listed newest first.</p>
 <tbody>
 <tr>
 <td>POST</td>
-<td><code>/v1/me/practice-quizzes</code></td>
+<td><code>/api/v1/me/practice-quizzes</code></td>
 <td>Generate with <code>course_id</code> and <code>question_count</code> (1–10, default 5)</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/v1/me/practice-quizzes</code></td>
+<td><code>/api/v1/me/practice-quizzes</code></td>
 <td>Current user's paginated practice history</td>
 </tr>
 <tr>
 <td>GET</td>
-<td><code>/v1/me/practice-quizzes/{quiz_id}</code></td>
+<td><code>/api/v1/me/practice-quizzes/{quiz_id}</code></td>
 <td>Retrieve a private quiz</td>
 </tr>
 <tr>
 <td>POST</td>
-<td><code>/v1/me/practice-quizzes/{quiz_id}/submit</code></td>
+<td><code>/api/v1/me/practice-quizzes/{quiz_id}/submit</code></td>
 <td>Submit one answer per generated question</td>
 </tr>
 </tbody>
@@ -953,7 +982,7 @@ transactions that commit before a response is sent or roll back on failure.</p>
 <p>Migrations are packaged with the service and run with <code>python -m app init-db</code>.
 The API never automatically creates or upgrades a schema. See the
 <a href="../quickstart/#docker-compose">quickstart</a> for the Compose stack in <code>infra/</code>. In Kubernetes,
-provide the <code>learning-platform</code> Secret with a <code>database-url</code> key and run the
+provide the <code>learning-platform</code> Secret with <code>database-url</code> and <code>rate-limit-storage-uri</code> keys and run the
 <code>services/app/k8s/migration-job.yaml</code> job with the same release image before
 rolling out the deployment. Set the job image as well as the Kustomize image;
 the standalone job is not part of the deployment's Kustomization.</p>
@@ -1017,6 +1046,8 @@ Each request/task gets its own session. Blocking SQL and password regression
 tests verify that liveness remains responsive while those operations are pending.</p>
 <p>AI requests use HTTPX <code>AsyncClient</code>; a regression test checks liveness while
 a provider response is pending. No live provider calls are made in tests.</p>
+<p>Assignment 9 hardening, read-only accounts, TLS setup, and security scans are documented
+in <a href="../security/">Security</a>.</p>
 
 
 

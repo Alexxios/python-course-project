@@ -6,12 +6,12 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Учебная платформа: final Python project with an API under /v1.">
+        <meta name="description" content="Учебная платформа: final Python project with an API under /api/v1.">
       
       
       
       
-        <link rel="prev" href="../platform/">
+        <link rel="prev" href="../security/">
       
       
         <link rel="next" href="../tools/">
@@ -276,6 +276,33 @@
       
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../security/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
     
   
   
@@ -450,7 +477,7 @@ password work and practice awaits provider HTTP calls. The published foundation
 commit remains in history, with async support added as a follow-up commit.</p>
 <p>The shared database schema and dependency lock are introduced in <code>DEV-2</code>; subsequent branches enable their
 respective routes. All business routers live under <code>src/app/routers/v1/</code>, with
-the <code>/v1</code> prefix registered once in that package. Infrastructure probes stay in
+the <code>/api/v1</code> prefix registered once in that package. Infrastructure probes stay in
 <code>routers/health.py</code> at their existing URLs.</p>
 <p>App tests are split into <code>services/app/tests/unit/</code> and
 <code>services/app/tests/integration/</code>, both mirroring the directories in <code>src/app/</code>.
