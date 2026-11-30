@@ -46,14 +46,14 @@ properties, temporary-database isolation, larger test budgets, and seed-based
 reproduction commands. `HYPOTHESIS_PROFILE=fuzz just test services/app` runs the
 service tests with up to 1,000 examples per property.
 
-To fuzz the running local API at `/v1/openapi.json`:
+To fuzz the running local API at `/api/v1/openapi.json`:
 
 ```bash
-uv run --group dev schemathesis run http://127.0.0.1:8000/v1/openapi.json
+uv run --group dev schemathesis run http://127.0.0.1:8000/api/v1/openapi.json
 ```
 
 Use a disposable test application and database: generated requests can create,
-change, and delete data. Service scaffolds provide `/health/live` and `/health/ready`;
+change, and delete data. Service scaffolds provide `/api/v1/health/live` and `/api/v1/health/ready`;
 implement and start the application before running this command.
 
 Testcontainers needs a running Docker daemon locally and in CI. Create and clean

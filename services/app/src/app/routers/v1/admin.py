@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from app.dependencies import DB, Admin, Limit, Offset, ResourceId, get_or_404, page, require_admin
 from app.learning import editable_course
 from app.models import Course, Lesson, Question
+from app.rate_limit import RateLimitedRoute
 from app.schemas import (
     CourseCreate,
     CourseUpdate,
@@ -17,7 +18,12 @@ from app.schemas import (
     QuestionWrite,
 )
 
-router = APIRouter(prefix="/admin", tags=["administration"], dependencies=[Depends(require_admin)])
+router = APIRouter(
+    route_class=RateLimitedRoute,
+    prefix="/admin",
+    tags=["administration"],
+    dependencies=[Depends(require_admin)],
+)
 
 
 @router.post("/courses", response_model=CourseView, status_code=201)

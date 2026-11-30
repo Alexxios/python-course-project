@@ -25,24 +25,40 @@ spec:
                 secretKeyRef:
                   name: learning-platform
                   key: database-url
+            - name: RATE_LIMIT_STORAGE_URI
+              valueFrom:
+                secretKeyRef:
+                  name: learning-platform
+                  key: rate-limit-storage-uri
+            - name: ALLOWED_HOSTS
+              value: '["localhost", "127.0.0.1", "app", "app.default.svc.cluster.local"]'
           ports:
             - name: http
               containerPort: 80 # Matches Uvicorn's listening port in the Dockerfile.
           startupProbe: # Allow up to five minutes for application initialization.
             httpGet:
-              path: /health/live
+              path: /api/v1/health/live
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 10
             failureThreshold: 30
           readinessProbe: # Stop routing traffic when the application is not ready.
             httpGet:
-              path: /health/ready
+              path: /api/v1/health/ready
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 10
           livenessProbe: # Restart the container after repeated failures.
             httpGet:
-              path: /health/live
+              path: /api/v1/health/live
               port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
             periodSeconds: 10
           resources: # Tune scheduling requests and runtime limits for the workload.
             requests:

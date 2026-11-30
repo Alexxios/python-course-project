@@ -57,7 +57,7 @@ to become healthy; the API starts only after migrations finish successfully. The
 `127.0.0.1:8000`; set `APP_PORT` in `.env` to change that port.
 
 The final `api` limits startup to the application and its database dependencies.
-Omit it to include Redis, Prometheus, and Grafana in the same stack. Add future
+Redis is also required for rate limits. Omit it to include Prometheus and Grafana in the same stack. Add future
 application services to `docker-compose.dev.yml` as well.
 
 Inspect logs and stop the combined stack with:
@@ -142,7 +142,7 @@ ClusterIP Service, and Kustomize configuration. The defaults route Service port
 and memory requests and limits. Each service README includes image build/push,
 manifest preview, apply, rollout, and port-forward commands.
 
-Startup and liveness request `/health/live`; readiness requests `/health/ready`.
+Startup and liveness request `/api/v1/health/live`; readiness requests `/api/v1/health/ready`.
 The readiness endpoint returns 503 when application initialization is incomplete
 or the instance has been marked unavailable. Add essential dependency checks to
 readiness as needed; keep liveness independent of database availability.
@@ -154,4 +154,5 @@ The Compose databases and monitoring stack above remain local infrastructure;
 configure cluster dependencies separately.
 
 `infra/k8s/` is available for shared manifests and environment overlays referencing
-the service configurations. `nginx/` is reserved for proxy configuration.
+the service configurations. `nginx/` contains the TLS reverse proxy configuration. See [Security](../docs/security.md)
+for the HTTPS overlay, certificates, and isolated ZAP scans.

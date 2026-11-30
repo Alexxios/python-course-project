@@ -6,13 +6,14 @@ import getpass
 import os
 from collections.abc import Sequence
 
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from app.config import Settings
 from app.database import create_database, upgrade_database
-from app.models import User
+from app.models import AuthSession, User
 from app.schemas import Register
 from app.security import PASSWORD_HASH
 
@@ -23,6 +24,16 @@ async def run_command(args: argparse.Namespace) -> None:
         if args.command == "init-db":
             await upgrade_database(engine)
             print("Database migrated to head.")
+        elif args.command == "set-role":
+            async with AsyncSession(engine) as session, session.begin():
+                user = await session.scalar(
+                    select(User).where(User.username == args.username.lower()).with_for_update()
+                )
+                if user is None:
+                    raise ValueError("Unknown account")
+                user.role = args.role
+                await session.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+            print(f"Role updated to {args.role}; all sessions revoked.")
         else:
             password = os.getenv("LEARNING_ADMIN_PASSWORD") or await run_in_threadpool(
                 getpass.getpass, "Administrator password: "
@@ -61,6 +72,9 @@ def main(argv: Sequence[str] | None = None) -> None:
     admin.add_argument("--username", required=True)
     admin.add_argument("--first-name", required=True)
     admin.add_argument("--last-name", required=True)
+    role = commands.add_parser("set-role", help="Change an account role and revoke all sessions")
+    role.add_argument("--username", required=True)
+    role.add_argument("--role", choices=["student", "readonly", "admin"], required=True)
     args = parser.parse_args(argv)
     try:
         asyncio.run(run_command(args))

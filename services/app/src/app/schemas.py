@@ -80,7 +80,7 @@ class UserView(Schema):
     username: str
     first_name: str
     last_name: str
-    role: Literal["student", "admin"]
+    role: Literal["student", "admin", "readonly"]
     created_at: int
 
 

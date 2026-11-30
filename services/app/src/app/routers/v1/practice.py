@@ -7,9 +7,12 @@ from app.dependencies import DB, CurrentUser, Limit, Offset, ResourceId, page
 from app.learning import grade_answers
 from app.models import PracticeQuiz, now
 from app.practice import generate_practice, practice_view
+from app.rate_limit import RateLimitedRoute
 from app.schemas import Page, PracticeRequest, PracticeView, Submission
 
-router = APIRouter(prefix="/me/practice-quizzes", tags=["personalized practice"])
+router = APIRouter(
+    route_class=RateLimitedRoute, prefix="/me/practice-quizzes", tags=["personalized practice"]
+)
 
 
 async def owned_quiz(db, user_id: int, quiz_id: int) -> PracticeQuiz:

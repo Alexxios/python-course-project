@@ -28,6 +28,8 @@ dependencies = [
     "psycopg[binary]>=3.3.9",
     "httpx>=0.28.1",
     "aiosqlite>=0.22.1",
+    "slowapi>=0.1.9",
+    "redis>=5.0",
 ]
 # End of shared runtime dependencies.
 
@@ -51,6 +53,9 @@ dev = [
     "allure-pytest>=2.16.2",
     "coverage>=7.17.0",
     "pre-commit>=4.7.0",
+]
+security = [
+    "bandit[toml]>=1.8.6",
 ]
 docs = [
     "mkdocs>=1.6.1",

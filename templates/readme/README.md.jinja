@@ -3,7 +3,7 @@
 
 ## Final project: Учебная платформа
 
-The learning platform API lives under `/v1`: registration and authentication,
+The learning platform API lives under `/api/v1`: registration and authentication,
 admin CRUD for courses, lessons and tests, sequential learning, automatic grading,
 personal progress and grade history, and personalized practice. SQLAlchemy and
 Alembic support SQLite for local development and PostgreSQL in Docker Compose.
@@ -11,6 +11,8 @@ The API awaits database and outbound HTTP operations; password hashing runs in
 worker threads. Tests use AnyIO and HTTPX `AsyncClient`.
 See the [Learning platform API guide](docs/platform.md) for the requirements,
 endpoint reference, authentication rules, and optional AI generation.
+Assignment 9 adds read-only accounts, refresh-family revocation, HTTPS, rate limits
+and security scans; see the [security guide](docs/security.md).
 
 Solutions for regular course assignments are in separate branches.
 
@@ -27,11 +29,11 @@ uv run pre-commit install
 just check
 uv run --package app python -m app init-db
 uv run --package app python -m app create-admin --username admin --first-name Admin --last-name User
-uv run --package app uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+DOCS_ENABLED=true uv run --package app uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Open <http://127.0.0.1:8000/v1/docs> for the API documentation. Health endpoints are
-`/health/live` and `/health/ready`.
+Open <http://127.0.0.1:8000/api/v1/docs> for the API documentation. Health endpoints are
+`/api/v1/health/live` and `/api/v1/health/ready`.
 
 Alternatively, use the Compose files in `infra/`. From the workspace root after
 `just bootstrap`:
@@ -43,8 +45,8 @@ docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compo
 ```
 
 Compose uses the shared PostgreSQL service, applies migrations, then starts the
-API on port 8000. Omit `api` from the startup command to also start Redis,
-Prometheus, and Grafana. See the [quickstart](docs/quickstart.md#docker-compose)
+API on port 8000 with Redis-backed rate limits. Omit `api` from the startup
+command to also start Prometheus and Grafana. See the [quickstart](docs/quickstart.md#docker-compose)
 for configuration and shutdown commands.
 
 Members contain an editable `pyproject.toml`, `src/<package>/`, and `tests/`.
@@ -59,9 +61,10 @@ packages without deployment files. Root `tests/` is reserved for workspace-level
 integration tests.
 
 Service `main.py` assembles the application and its lifespan; `routers/health.py`
-provides `/health/live` and `/health/ready` for HTTP probes. Readiness returns 503
+provides `/api/v1/health/live` and `/api/v1/health/ready` for internal HTTP probes. Readiness returns 503
 when the instance is unavailable. Add business route groups under `routers/v1/`
-and register them in `routers/v1/__init__.py`. Both app test suites mirror the
+with `RateLimitedRoute` and register business routes in the protected router in
+`routers/v1/__init__.py`. Both app test suites mirror the
 directories in `src/app/`, naming tests for a source file `test_<filename>.py`.
 Shared setup lives in the nearest `conftest.py`.
 

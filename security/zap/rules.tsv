@@ -1,0 +1,17 @@
+# All unlisted findings remain WARN and fail the job (no -I / -i).
+10020	FAIL	Missing anti-clickjacking header
+10021	FAIL	Missing nosniff header
+10035	FAIL	Missing HSTS
+10038	FAIL	Missing CSP
+40018	FAIL	SQL injection
+40019	FAIL	SQL injection (MySQL)
+40020	FAIL	SQL injection (Hypersonic)
+40021	FAIL	SQL injection (Oracle)
+40022	FAIL	SQL injection (PostgreSQL)
+90020	FAIL	Remote OS command injection
+# Production endpoints return JSON and docs are disabled: there is no browser DOM.
+# Skip only the browser-based rule; reflected/server-side injection rules still run.
+40026	IGNORE	DOM XSS is outside this JSON API's attack surface
+# UTC lifecycle timestamps (created_at, enrolled_at, completed_at, submitted_at)
+# are intentional fields in the published API contracts, not hidden diagnostics.
+10096	INFO	Documented lifecycle timestamps in JSON responses

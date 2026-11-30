@@ -1,5 +1,5 @@
 site_name: "Python Course Project"
-site_description: "Учебная платформа: final Python project with an API under /v1."
+site_description: "Учебная платформа: final Python project with an API under /api/v1."
 
 theme:
   name: material
@@ -10,6 +10,7 @@ nav:
   - Home: index.md
   - Developer quickstart: quickstart.md
   - Learning platform API: platform.md
+  - Security: security.md
   - Review branches: review.md
   - Development tools: tools.md
   - CI reports: ci-reports.md

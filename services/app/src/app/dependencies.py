@@ -41,6 +41,7 @@ async def get_auth_session(
         select(AuthSession).where(
             AuthSession.access_hash == token_digest(credentials.credentials),
             AuthSession.access_expires_at > now(),
+            AuthSession.revoked_at.is_(None),
         )
     )
     if auth is None:
@@ -85,3 +86,9 @@ async def page(db: AsyncSession, statement, limit: int, offset: int) -> dict:
         "limit": limit,
         "offset": offset,
     }
+
+
+async def require_business_access(request: Request, user: CurrentUser) -> None:
+    """Authenticate every business route and deny mutations by read-only users."""
+    if user.role == "readonly" and request.method not in {"GET", "HEAD", "OPTIONS"}:
+        raise HTTPException(403, "Read-only access")

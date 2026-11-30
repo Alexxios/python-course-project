@@ -15,7 +15,7 @@ pytestmark = pytest.mark.anyio
 async def practice_quiz(client, student_headers, learned_course):
     course, _, _ = learned_course
     response = await client.post(
-        "/v1/me/practice-quizzes",
+        "/api/v1/me/practice-quizzes",
         headers=student_headers,
         json={"course_id": course["id"], "question_count": 5},
     )
@@ -62,7 +62,7 @@ async def test_ai_generation_uses_only_completed_material(
         return_value=httpx.Response(200, json=ai_response(lessons[0]["id"]))
     )
     response = await client.post(
-        "/v1/me/practice-quizzes",
+        "/api/v1/me/practice-quizzes",
         headers=student_headers,
         json={"course_id": course["id"], "question_count": 1},
     )
@@ -76,7 +76,7 @@ async def test_ai_generation_uses_only_completed_material(
     assert [item["lesson_id"] for item in material["lessons"]] == [lessons[0]["id"]]
     assert "password" not in str(material) and "username" not in str(material)
     result = await client.post(
-        f"/v1/me/practice-quizzes/{response.json()['id']}/submit",
+        f"/api/v1/me/practice-quizzes/{response.json()['id']}/submit",
         headers=student_headers,
         json={"answers": [{"question_id": 1, "option": 1}]},
     )
@@ -114,7 +114,7 @@ async def test_ai_failures_never_persist_bad_quizzes(
     else:
         route.mock(return_value=httpx.Response(429 if failure == "http" else 200, json=body))
     response = await client.post(
-        "/v1/me/practice-quizzes",
+        "/api/v1/me/practice-quizzes",
         headers=student_headers,
         json={"course_id": course["id"], "question_count": 1},
     )
@@ -128,7 +128,7 @@ async def test_ai_configuration_is_required(client, application, student_headers
     application.state.settings.quiz_generator = "openai"
     application.state.settings.openai_api_key = None
     response = await client.post(
-        "/v1/me/practice-quizzes", headers=student_headers, json={"course_id": course["id"]}
+        "/api/v1/me/practice-quizzes", headers=student_headers, json={"course_id": course["id"]}
     )
     assert response.status_code == 503
 
@@ -151,13 +151,13 @@ async def test_waiting_for_ai_does_not_block_other_requests(
     respx_mock.post("https://api.openai.com/v1/responses").mock(side_effect=provider_response)
     generation = asyncio.create_task(
         client.post(
-            "/v1/me/practice-quizzes", headers=student_headers, json={"course_id": course["id"]}
+            "/api/v1/me/practice-quizzes", headers=student_headers, json={"course_id": course["id"]}
         )
     )
     try:
         await asyncio.wait_for(started.wait(), timeout=3)
         assert not generation.done()
-        response = await asyncio.wait_for(client.get("/health/live"), timeout=1)
+        response = await asyncio.wait_for(client.get("/api/v1/health/live"), timeout=1)
         assert response.status_code == 200
     finally:
         release.set()
@@ -168,7 +168,7 @@ async def test_waiting_for_ai_does_not_block_other_requests(
 async def test_uses_only_completed_questions(client, student_headers, learned_course):
     course, lessons, _ = learned_course
     response = await client.post(
-        "/v1/me/practice-quizzes",
+        "/api/v1/me/practice-quizzes",
         headers=student_headers,
         json={"course_id": course["id"], "question_count": 5},
     )
@@ -183,7 +183,7 @@ async def test_uses_only_completed_questions(client, student_headers, learned_co
 async def test_identifier_bounds(client, student_headers, value):
     assert (
         await client.post(
-            "/v1/me/practice-quizzes", headers=student_headers, json={"course_id": value}
+            "/api/v1/me/practice-quizzes", headers=student_headers, json={"course_id": value}
         )
     ).status_code == 422
 
@@ -192,37 +192,37 @@ async def test_practice_requires_learned_material(client, student_headers, cours
     course, lessons, _ = await course_factory(with_test=False)
     payload = {"course_id": course["id"]}
     assert (
-        await client.post("/v1/me/practice-quizzes", headers=student_headers, json=payload)
+        await client.post("/api/v1/me/practice-quizzes", headers=student_headers, json=payload)
     ).status_code == 403
-    await client.post(f"/v1/courses/{course['id']}/enroll", headers=student_headers)
+    await client.post(f"/api/v1/courses/{course['id']}/enroll", headers=student_headers)
     assert (
-        await client.post("/v1/me/practice-quizzes", headers=student_headers, json=payload)
+        await client.post("/api/v1/me/practice-quizzes", headers=student_headers, json=payload)
     ).status_code == 409
-    await client.post(f"/v1/lessons/{lessons[0]['id']}/complete", headers=student_headers)
+    await client.post(f"/api/v1/lessons/{lessons[0]['id']}/complete", headers=student_headers)
     assert (
-        await client.post("/v1/me/practice-quizzes", headers=student_headers, json=payload)
+        await client.post("/api/v1/me/practice-quizzes", headers=student_headers, json=payload)
     ).status_code == 409
 
 
 async def test_read_is_private(client, student_headers, practice_quiz, account_factory):
-    url = f"/v1/me/practice-quizzes/{practice_quiz['id']}"
+    url = f"/api/v1/me/practice-quizzes/{practice_quiz['id']}"
     assert (await client.get(url, headers=student_headers)).json() == practice_quiz
     _, other, _ = await account_factory("other")
     assert (await client.get(url, headers=other)).status_code == 404
 
 
 async def test_list_is_private(client, student_headers, practice_quiz, account_factory):
-    assert (await client.get("/v1/me/practice-quizzes", headers=student_headers)).json()[
+    assert (await client.get("/api/v1/me/practice-quizzes", headers=student_headers)).json()[
         "items"
     ] == [practice_quiz]
     _, other, _ = await account_factory("other")
-    assert (await client.get("/v1/me/practice-quizzes", headers=other)).json()["total"] == 0
+    assert (await client.get("/api/v1/me/practice-quizzes", headers=other)).json()["total"] == 0
 
 
 async def test_grading_is_private_single_use_and_does_not_change_progress(
     client, student_headers, practice_quiz, account_factory
 ):
-    url = f"/v1/me/practice-quizzes/{practice_quiz['id']}/submit"
+    url = f"/api/v1/me/practice-quizzes/{practice_quiz['id']}/submit"
     payload = {"answers": [{"question_id": 1, "option": 0}]}
     _, other, _ = await account_factory("other")
     assert (await client.post(url, headers=other, json=payload)).status_code == 404
@@ -233,6 +233,6 @@ async def test_grading_is_private_single_use_and_does_not_change_progress(
     assert (await client.post(url, headers=student_headers, json=payload)).status_code == 409
     assert (
         await client.get(
-            f"/v1/me/courses/{practice_quiz['course_id']}/progress", headers=student_headers
+            f"/api/v1/me/courses/{practice_quiz['course_id']}/progress", headers=student_headers
         )
     ).json()["progress_percent"] == 50

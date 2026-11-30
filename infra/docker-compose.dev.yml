@@ -6,6 +6,8 @@ x-application: &application
   image: learning-platform-app:local
   environment:
     DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-app}
+    RATE_LIMIT_STORAGE_URI: redis://redis:6379/1
+    DOCS_ENABLED: ${DOCS_ENABLED:-true}
     QUIZ_GENERATOR: ${QUIZ_GENERATOR:-local}
     OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     OPENAI_MODEL: ${OPENAI_MODEL:-}
@@ -26,8 +28,10 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      redis:
+        condition: service_healthy
     healthcheck:
-      test: ["CMD", "uv", "run", "--no-sync", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/health/ready', timeout=5)"]
+      test: ["CMD", "uv", "run", "--no-sync", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/api/v1/health/ready', timeout=5)"]
       interval: 10s
       timeout: 10s
       retries: 5

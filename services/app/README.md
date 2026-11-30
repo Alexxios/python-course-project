@@ -4,7 +4,7 @@
 [![tests](https://img.shields.io/endpoint?url=https%3A//alexxios.github.io/python-course-project/reports/services/app/badges/tests.json)](https://alexxios.github.io/python-course-project/reports/services/app/)
 [![coverage](https://img.shields.io/endpoint?url=https%3A//alexxios.github.io/python-course-project/reports/services/app/badges/coverage.json)](https://alexxios.github.io/python-course-project/reports/services/app/)
 
-Final project: **Учебная платформа**, a FastAPI backend under `/v1` with SQLAlchemy
+Final project: **Учебная платформа**, a FastAPI backend under `/api/v1` with SQLAlchemy
 and Alembic. It implements authentication, admin course/lesson/test CRUD,
 sequential learning, automatic grading, private progress and grade history,
 and personalized practice.
@@ -15,10 +15,10 @@ From the workspace root:
 just bootstrap
 uv run --package app python -m app init-db
 uv run --package app python -m app create-admin --username admin --first-name Admin --last-name User
-uv run --package app uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+DOCS_ENABLED=true uv run --package app uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Open <http://127.0.0.1:8000/v1/docs>. The default database is `learning.sqlite3` in
+Open <http://127.0.0.1:8000/api/v1/docs>. The default database is `learning.sqlite3` in
 the working directory. Export `DATABASE_URL` for a different SQLite path or a
 `postgresql+psycopg://` connection. Run migrations explicitly before the server.
 An administrator password is prompted securely; no default account is installed.
@@ -47,7 +47,7 @@ authorization and grading rules, and optional AI configuration. See the
 
 ```text
 src/app/
-├── main.py             # Application assembly, /v1 router, and lifecycle
+├── main.py             # Application assembly, /api/v1 router, and lifecycle
 ├── __main__.py         # Migration and administrator CLI
 ├── config.py           # Environment settings
 ├── database.py         # Engines and migrations
@@ -61,7 +61,7 @@ src/app/
 └── routers/
     ├── health.py       # Unversioned infrastructure probes
     └── v1/             # Versioned business API
-        ├── __init__.py # /v1 prefix and router registration
+        ├── __init__.py # /api/v1 prefix and router registration
         ├── auth.py
         ├── admin.py
         ├── learning.py
@@ -115,7 +115,7 @@ resolved versions.
 
 ## Health and Kubernetes
 
-`/health/live` checks responsiveness. `/health/ready` returns 503 unless the
+`/api/v1/health/live` checks responsiveness. `/api/v1/health/ready` returns 503 unless the
 lifecycle is ready and the database user table is accessible.
 
 For Kubernetes, configure `k8s/kustomization.yaml` with the release image and

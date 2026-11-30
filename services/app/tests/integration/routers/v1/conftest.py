@@ -28,7 +28,7 @@ def account_factory(client, application):
             await db.flush()
             identity = user.id
         response = await client.post(
-            "/v1/auth/login", json={"username": username, "password": TEST_PASSWORD}
+            "/api/v1/auth/login", json={"username": username, "password": TEST_PASSWORD}
         )
         assert response.status_code == 200, response.text
         tokens = response.json()
@@ -52,7 +52,7 @@ def course_factory(client, admin_headers):
 
     async def create(title="Python", published=True, with_test=True):
         response = await client.post(
-            "/v1/admin/courses",
+            "/api/v1/admin/courses",
             headers=admin_headers,
             json={"title": title, "description": "Learn Python"},
         )
@@ -61,7 +61,7 @@ def course_factory(client, admin_headers):
         lessons = []
         for position in [10, 20]:
             response = await client.post(
-                f"/v1/admin/courses/{course['id']}/lessons",
+                f"/api/v1/admin/courses/{course['id']}/lessons",
                 headers=admin_headers,
                 json={
                     "title": f"Lesson {position}",
@@ -74,7 +74,7 @@ def course_factory(client, admin_headers):
         question = None
         if with_test:
             response = await client.post(
-                f"/v1/admin/lessons/{lessons[0]['id']}/questions",
+                f"/api/v1/admin/lessons/{lessons[0]['id']}/questions",
                 headers=admin_headers,
                 json={
                     "prompt": "Which Python collection is mutable?",
@@ -87,7 +87,7 @@ def course_factory(client, admin_headers):
             question = response.json()
         if published:
             response = await client.put(
-                f"/v1/admin/courses/{course['id']}",
+                f"/api/v1/admin/courses/{course['id']}",
                 headers=admin_headers,
                 json={"title": title, "description": "Learn Python", "published": True},
             )
@@ -102,10 +102,10 @@ def course_factory(client, admin_headers):
 async def learned_course(client, student_headers, course_factory):
     course, lessons, question = await course_factory()
     assert (
-        await client.post(f"/v1/courses/{course['id']}/enroll", headers=student_headers)
+        await client.post(f"/api/v1/courses/{course['id']}/enroll", headers=student_headers)
     ).status_code == 201
     response = await client.post(
-        f"/v1/lessons/{lessons[0]['id']}/attempts",
+        f"/api/v1/lessons/{lessons[0]['id']}/attempts",
         headers=student_headers,
         json={"answers": [{"question_id": question["id"], "option": 0}]},
     )

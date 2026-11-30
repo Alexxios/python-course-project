@@ -18,6 +18,8 @@ dependencies = [
     "pwdlib[argon2]",
     "sqlalchemy[asyncio]",
     "uvicorn",
+    "slowapi",
+    "redis",
 ]
 
 
@@ -30,7 +32,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"*" = ["py.typed"]
+"*" = ["py.typed", "rate-limit.env"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/integration"]

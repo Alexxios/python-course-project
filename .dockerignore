@@ -16,3 +16,6 @@ site
 assignments
 **/data/appeals
 **/learning.sqlite3*
+
+infra/nginx/certs/
+security/

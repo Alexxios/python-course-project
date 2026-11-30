@@ -1,0 +1,101 @@
+# Disposable DAST target. No host ports, production data, or external credentials.
+x-app: &app
+  build:
+    context: ..
+    dockerfile: services/app/Dockerfile
+  image: learning-platform-security:local
+  environment: &env
+    DATABASE_URL: postgresql+psycopg://scan:scan@postgres:5432/scan
+    ALLOWED_HOSTS: '["nginx", "127.0.0.1"]'
+    DOCS_ENABLED: "false"
+    QUIZ_GENERATOR: local
+    RATE_LIMIT_STORAGE_URI: redis://redis:6379/1
+    # Keep scanning below the limit so ZAP reaches business logic; tests check normal limits.
+    RATE_LIMIT_DEFAULT: 100000/minute
+    RATE_LIMIT_AUTH: 100000/minute
+    RATE_LIMIT_REFRESH: 100000/minute
+    ACCESS_TOKEN_SECONDS: "86400"
+    FORWARDED_ALLOW_IPS: 172.30.91.10
+
+services:
+  postgres:
+    image: postgres:18.6
+    environment:
+      POSTGRES_USER: scan
+      POSTGRES_PASSWORD: scan
+      POSTGRES_DB: scan
+    tmpfs: [/var/lib/postgresql]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U scan -d scan"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:8.10.3-alpine
+    command: [redis-server, --save, "", --appendonly, "no"]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  migrate:
+    <<: *app
+    command: [uv, run, --no-sync, python, -m, app, init-db]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    <<: *app
+    command: [uv, run, --no-sync, uvicorn, app.main:app, --host, 0.0.0.0, --port, "80", --proxy-headers, --no-server-header]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, uv, run, --no-sync, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:80/api/v1/health/ready', timeout=5)"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  nginx:
+    image: nginx:1.28-alpine
+    environment:
+      SERVER_NAME: nginx
+      HTTPS_PORT: "443"
+    volumes:
+      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/error.json:/etc/nginx/error.json:ro
+      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${DAST_CERT_DIR:?Set DAST_CERT_DIR}:/etc/nginx/certs:ro
+    networks:
+      default:
+        ipv4_address: 172.30.91.10
+    depends_on:
+      api:
+        condition: service_healthy
+  prepare:
+    <<: *app
+    command: [uv, run, --no-sync, python, /security/zap/prepare.py]
+    volumes:
+      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/security:/security:ro
+      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/reports:/zap/wrk
+      - ${DAST_CERT_DIR:?Set DAST_CERT_DIR}/fullchain.pem:/security-ca.pem:ro
+    depends_on:
+      nginx:
+        condition: service_started
+  zap:
+    image: ghcr.io/zaproxy/zaproxy:stable@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+    # The runner reads a short-lived bearer token from a mounted file, never CLI/logs.
+    entrypoint: [python, /security/zap/run.py]
+    volumes:
+      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/security:/security:ro
+      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/reports:/zap/wrk
+    depends_on:
+      nginx:
+        condition: service_started
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.91.0/24
