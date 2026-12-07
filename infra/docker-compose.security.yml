@@ -19,7 +19,7 @@ x-app: &app
 
 services:
   postgres:
-    image: postgres:18.6
+    image: postgres:19.0
     environment:
       POSTGRES_USER: scan
       POSTGRES_PASSWORD: scan
@@ -31,7 +31,7 @@ services:
       timeout: 5s
       retries: 30
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.0-alpine
     command: [redis-server, --save, "", --appendonly, "no"]
     healthcheck:
       test: [CMD, redis-cli, ping]
@@ -58,7 +58,7 @@ services:
       timeout: 5s
       retries: 30
   nginx:
-    image: nginx:1.28-alpine
+    image: nginx:1.31-alpine
     environment:
       SERVER_NAME: nginx
       HTTPS_PORT: "443"
@@ -84,7 +84,7 @@ services:
       nginx:
         condition: service_started
   zap:
-    image: ghcr.io/zaproxy/zaproxy:stable@sha256:9624669db72f54d86c4b46a7064518bd9bf79d8c61a4c31befa9923489f328af
+    image: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
     # The runner reads a short-lived bearer token from a mounted file, never CLI/logs.
     entrypoint: [python, /security/zap/run.py]
     volumes:
