@@ -1,0 +1,36 @@
+{
+  "path": "integration",
+  "badges": {
+    "lint": {
+      "schemaVersion": 1,
+      "label": "lint",
+      "message": "passing",
+      "color": "brightgreen"
+    },
+    "tests": {
+      "schemaVersion": 1,
+      "label": "tests",
+      "message": "17 passed",
+      "color": "brightgreen"
+    },
+    "coverage": {
+      "schemaVersion": 1,
+      "label": "coverage",
+      "message": "15.7%",
+      "color": "red"
+    }
+  },
+  "tests": {
+    "passed": 17,
+    "failed": 0,
+    "skipped": 2
+  },
+  "coverage": {
+    "covered": 171,
+    "total": 1089,
+    "percent": 15.702479338842975
+  },
+  "has_coverage": true,
+  "has_allure": true,
+  "back": "../"
+}
