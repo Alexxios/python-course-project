@@ -3,23 +3,27 @@
 import asyncio
 import copy
 import json
+import os
 import secrets
 import socket
 import ssl
 from pathlib import Path
 
 import httpx
+import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
 from app.database import create_database
-from app.main import create_app
 from app.models import User
 from app.security import PASSWORD_HASH
 
 OUTPUT = Path("/zap/wrk")
-TLS = ssl.create_default_context(cafile="/security-ca.pem")
 BASE = "https://nginx"
+pytestmark = pytest.mark.skipif(
+    os.environ.get("DAST_RUN") != "1",
+    reason="Run with just security-zap against the disposable Compose stack",
+)
 
 
 def require(condition, message):
@@ -53,6 +57,7 @@ def check_tls():
 
 
 async def prepare():
+    tls = ssl.create_default_context(cafile="/security-ca.pem")
     engine = create_database(Settings().database_url)
     passwords = {role: secrets.token_urlsafe(32) for role in ("student", "admin", "readonly")}
     try:
@@ -70,16 +75,28 @@ async def prepare():
     finally:
         await engine.dispose()
 
-    async with httpx.AsyncClient(base_url=BASE, verify=TLS, timeout=20) as client:
-        for _attempt in range(30):
+    async with httpx.AsyncClient(base_url=BASE, verify=tls, timeout=20) as client:
+        for _attempt in range(60):
             try:
                 response = await client.get("/api/v1/me")
-                break
+                # nginx can start before Docker DNS publishes the healthy API.
+                if response.status_code not in (502, 503):
+                    break
             except httpx.ConnectError:
-                await asyncio.sleep(1)
+                pass
+            await asyncio.sleep(1)
         else:
             raise RuntimeError("nginx did not become available")
         require(response.status_code == 401, "Anonymous access was not rejected")
+        canonical = await client.get(
+            "/api/v1/me/",
+            headers={"X-Forwarded-Proto": "http", "X-Forwarded-For": "203.0.113.1"},
+        )
+        require(
+            canonical.status_code == 307
+            and canonical.headers["location"] == "https://nginx/api/v1/me",
+            "API must trust nginx's HTTPS scheme and ignore spoofed forwarding headers",
+        )
         for header in (
             "strict-transport-security",
             "content-security-policy",
@@ -97,10 +114,13 @@ async def prepare():
         require(
             (await client.get("/api/v1/health/ready")).status_code == 404, "Internal probe exposed"
         )
-        require(
-            (await client.get("/api/v1/openapi.json")).status_code == 404,
-            "Production schema exposed",
-        )
+        for path in (
+            "/api/v1/openapi.json",
+            "/api/v1/docs",
+            "/api/v1/docs/oauth2-redirect",
+            "/api/v1/redoc",
+        ):
+            require((await client.get(path)).status_code == 404, f"Documentation exposed: {path}")
         redirect = await client.get("http://nginx/api/v1/me", headers={"Host": "untrusted.example"})
         require(
             redirect.status_code == 308
@@ -187,9 +207,11 @@ async def prepare():
             "Student can administer",
         )
 
-    app = create_app()
-    schema = app.openapi()
-    await app.state.engine.dispose()
+    # Read the schema from the running target. No second application is constructed.
+    async with httpx.AsyncClient(base_url="http://api", timeout=20) as internal:
+        response = await internal.get("/api/v1/openapi.json")
+        response.raise_for_status()
+        schema = response.json()
     for role in ("anonymous", "student", "admin"):
         spec = copy.deepcopy(schema)
         spec["servers"] = [{"url": BASE}]
@@ -270,4 +292,5 @@ async def prepare():
     )
 
 
-asyncio.run(prepare())
+def test_https_and_prepare_scan():
+    asyncio.run(prepare())

@@ -3,11 +3,13 @@ x-app: &app
   build:
     context: ..
     dockerfile: services/app/Dockerfile
-  image: learning-platform-security:local
+    target: security-tests
+  image: ${DAST_IMAGE:-learning-platform-security:local}
   environment: &env
     DATABASE_URL: postgresql+psycopg://scan:scan@postgres:5432/scan
-    ALLOWED_HOSTS: '["nginx", "127.0.0.1"]'
-    DOCS_ENABLED: "false"
+    ALLOWED_HOSTS: '["nginx", "api", "127.0.0.1"]'
+    # Fetch the live schema internally; nginx blocks docs and OpenAPI at the edge.
+    DOCS_ENABLED: "true"
     QUIZ_GENERATOR: local
     RATE_LIMIT_STORAGE_URI: redis://redis:6379/1
     # Keep scanning below the limit so ZAP reaches business logic; tests check normal limits.
@@ -15,7 +17,7 @@ x-app: &app
     RATE_LIMIT_AUTH: 100000/minute
     RATE_LIMIT_REFRESH: 100000/minute
     ACCESS_TOKEN_SECONDS: "86400"
-    FORWARDED_ALLOW_IPS: 172.30.91.10
+    FORWARDED_ALLOW_IPS: ${DAST_PROXY_IP:-172.30.91.10}
 
 services:
   postgres:
@@ -69,15 +71,18 @@ services:
       - ${DAST_CERT_DIR:?Set DAST_CERT_DIR}:/etc/nginx/certs:ro
     networks:
       default:
-        ipv4_address: 172.30.91.10
+        ipv4_address: ${DAST_PROXY_IP:-172.30.91.10}
     depends_on:
       api:
         condition: service_healthy
   prepare:
     <<: *app
-    command: [uv, run, --no-sync, python, /security/zap/prepare.py]
+    command: [uv, run, --no-sync, pytest, -c, /dev/null, -p, "no:cacheprovider", --confcutdir=/tests/security/zap, -q, /tests/security/zap, --junitxml=/zap/wrk/edge-junit.xml]
+    environment:
+      <<: *env
+      DAST_RUN: "1"
     volumes:
-      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/security:/security:ro
+      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/security:/tests/security:ro
       - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/reports:/zap/wrk
       - ${DAST_CERT_DIR:?Set DAST_CERT_DIR}/fullchain.pem:/security-ca.pem:ro
     depends_on:
@@ -86,9 +91,9 @@ services:
   zap:
     image: ghcr.io/zaproxy/zaproxy:stable@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
     # The runner reads a short-lived bearer token from a mounted file, never CLI/logs.
-    entrypoint: [python, /security/zap/run.py]
+    entrypoint: [python, /tests/security/zap/run.py]
     volumes:
-      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/security:/security:ro
+      - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/security:/tests/security:ro
       - ${DAST_MOUNT_DIR:?Set DAST_MOUNT_DIR}/reports:/zap/wrk
     depends_on:
       nginx:
@@ -96,6 +101,7 @@ services:
 
 networks:
   default:
+    internal: true
     ipam:
       config:
-        - subnet: 172.30.91.0/24
+        - subnet: ${DAST_SUBNET:-172.30.91.0/24}

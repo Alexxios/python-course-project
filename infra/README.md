@@ -2,6 +2,11 @@
 
 ## Local stack
 
+Run `just check-infra` (pytest in `tests/test_infra.py`) to validate the base, development, HTTPS and isolated
+security configurations without starting containers. CI uses this same command.
+The targeted pre-commit YAML exception permits `!reset` only in the HTTPS overlay;
+Compose validates its meaning and the check verifies that the API has no host port.
+
 Start PostgreSQL, Redis, Prometheus, and Grafana from the workspace root.
 `just bootstrap` creates `.env` from `.env.example` if it is missing:
 
@@ -19,9 +24,13 @@ docker compose --env-file .env -f infra/docker-compose.yml up -d --wait
 
 All published ports bind to localhost. These credentials are local development
 defaults. Edit `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`,
-`POSTGRES_PORT`, and `REDIS_PORT` in `.env` to customize database settings or
+`POSTGRES_PORT`, `REDIS_PORT`, `PROMETHEUS_PORT`, and `GRAFANA_PORT` in `.env` to customize settings or
 avoid host port conflicts. The `--env-file .env` option explicitly loads the
 workspace settings even though the Compose files live under `infra/`.
+Use a distinct `-p <project>` for each concurrent stack, along with distinct host
+ports. Set distinct `APP_IMAGE` tags when concurrently building different revisions.
+Docker allocates the base network. HTTPS stacks also need distinct
+`TLS_PROXY_SUBNET` / `TLS_PROXY_IP` values for their explicit proxy trust configuration.
 
 Named volumes preserve PostgreSQL data, Redis data, metrics, dashboards, and
 Grafana's password across restarts. Redis enables append-only persistence.
@@ -135,6 +144,9 @@ and [Grafana provisioning guide](https://grafana.com/docs/grafana/latest/adminis
 for additional settings.
 
 ## Kubernetes
+
+The current deployment uses Docker Compose. The existing Kubernetes manifests
+are examples; there is no Kubernetes release command in this assignment.
 
 `just new-service <name>` creates `services/<name>/k8s/` with a Deployment,
 ClusterIP Service, and Kustomize configuration. The defaults route Service port

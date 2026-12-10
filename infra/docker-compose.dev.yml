@@ -3,7 +3,7 @@ x-application: &application
   build:
     context: ..
     dockerfile: services/app/Dockerfile
-  image: learning-platform-app:local
+  image: ${APP_IMAGE:-learning-platform-app:local}
   environment:
     DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-app}
     RATE_LIMIT_STORAGE_URI: redis://redis:6379/1

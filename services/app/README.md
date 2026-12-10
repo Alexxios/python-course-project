@@ -118,9 +118,6 @@ resolved versions.
 `/api/v1/health/live` checks responsiveness. `/api/v1/health/ready` returns 503 unless the
 lifecycle is ready and the database user table is accessible.
 
-For Kubernetes, configure `k8s/kustomization.yaml` with the release image and
-provide a Secret named `learning-platform` containing `database-url`. Set the
-same image in the standalone `k8s/migration-job.yaml`, apply that job, and wait
-for completion before applying the deployment. Run a fresh migration job for
-each release. The manifests do not provision PostgreSQL. The Service is internal
-and exposes the container's port 80. Health probes retain their existing paths.
+The supported deployment uses Docker Compose, which waits for the migration
+service before starting the API. Existing Kubernetes manifests are examples only;
+cluster provisioning and release automation are outside the current scope.

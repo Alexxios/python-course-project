@@ -209,11 +209,10 @@ transactions that commit before a response is sent or roll back on failure.
 
 Migrations are packaged with the service and run with `python -m app init-db`.
 The API never automatically creates or upgrades a schema. See the
-[quickstart](quickstart.md#docker-compose) for the Compose stack in `infra/`. In Kubernetes,
-provide the `learning-platform` Secret with `database-url` and `rate-limit-storage-uri` keys and run the
-`services/app/k8s/migration-job.yaml` job with the same release image before
-rolling out the deployment. Set the job image as well as the Kustomize image;
-the standalone job is not part of the deployment's Kustomization.
+[quickstart](quickstart.md#docker-compose) for the supported Compose deployment in
+`infra/`. The `migrate` service must finish successfully before the API starts.
+Kubernetes manifests are retained as examples; cluster release automation is outside
+this assignment's scope.
 
 Readiness requires database access and an initialized user table. Liveness stays
 independent of the database. Application errors use 401 for invalid credentials,
@@ -226,7 +225,7 @@ exposing SQL, credentials, or connection paths.
 ```bash
 just check
 just check services/app
-HYPOTHESIS_PROFILE=fuzz just test services/app
+just test-fuzz
 ```
 
 Tests cover every endpoint, authentication and role boundaries, refresh replay
@@ -239,6 +238,16 @@ by running the relevant module from `services/app/`:
 ```bash
 uv run --package app pytest tests/integration/routers/v1/test_learning.py -m fuzz --hypothesis-seed=<seed>
 ```
+
+Normal local and CI runs use the existing `app` profile: up to 30 examples per
+property, no timing deadline, and a reproduction blob on failure. `just test-fuzz`
+selects the existing `fuzz` profile with up to 1000 examples; it runs the same suite
+and report pipeline and can take considerably longer. Hypothesis may finish early
+for finite strategies. There is no duplicate CI-only profile. CI explicitly sets
+`HYPOTHESIS_PROFILE=app`; local overrides remain available. For property tests only,
+use `HYPOTHESIS_PROFILE=fuzz PYTEST_ADDOPTS='-m fuzz' just test services/app`.
+The local `.hypothesis/` example database is retained between runs and is not
+committed; CI currently starts without a shared Hypothesis cache.
 
 Unit tests under `services/app/tests/unit/` cover package metadata and pure
 grading logic, with mocks or patches for external dependencies. Integration

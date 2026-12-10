@@ -4,7 +4,10 @@ rules:
     severity: ERROR
     message: Keep certificate verification enabled for HTTP clients.
     pattern-either:
-      - pattern: $CALL(..., verify=False, ...)
+      - patterns:
+          - pattern: $CALL(..., verify=False, ...)
+          # JWT signature verification has its own diagnostic below, not TLS.
+          - pattern-not: jwt.decode(...)
       - pattern: ssl._create_unverified_context(...)
   - id: no-debug-server
     languages: [python]

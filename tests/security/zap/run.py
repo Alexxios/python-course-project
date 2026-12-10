@@ -23,7 +23,7 @@ result = subprocess.run(
         "-f",
         "openapi",
         "-c",
-        "/security/zap/rules.tsv",
+        "/tests/security/zap/rules.tsv",
         "-r",
         f"{role}.html",
         "-J",

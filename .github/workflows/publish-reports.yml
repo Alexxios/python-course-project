@@ -6,37 +6,57 @@ on:
       pr-number:
         type: number
         default: 0
+    outputs:
+      published:
+        value: ${{ jobs.publish.outputs.published }}
 
 permissions:
   actions: read
   contents: write
+  pull-requests: read
 
 jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      published: ${{ steps.update.outcome == 'success' }}
     # Serialize updates of the shared gh-pages branch with Pages deployments.
     concurrency:
       group: github-pages-publication
       queue: max
       cancel-in-progress: false
     steps:
+      - name: Recheck PR state under the publication lock
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr-number }}
+        run: |
+          if [ "$PR_NUMBER" != 0 ]; then
+            state=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER" --jq .state)
+            if [ "$state" != open ]; then exit 0; fi
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
+        if: ${{ steps.state.outputs.publish == 'true' }}
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/download-artifact@v8
+        if: ${{ steps.state.outputs.publish == 'true' }}
         with:
           name: ${{ inputs.pr-number != 0 && 'check-reports' || 'default-site' }}
           path: incoming/
       - name: Check for an existing Pages branch
         id: branch
-        if: ${{ inputs.pr-number != 0 }}
+        if: ${{ steps.state.outputs.publish == 'true' && inputs.pr-number != 0 }}
         run: |
           ref=$(git ls-remote --heads origin refs/heads/gh-pages)
           if [ -n "$ref" ]; then echo 'exists=true' >> "$GITHUB_OUTPUT"; fi
       - name: Seed the main site before the first PR preview
-        if: ${{ inputs.pr-number != 0 && steps.branch.outputs.exists != 'true' }}
+        if: ${{ steps.state.outputs.publish == 'true' && inputs.pr-number != 0 && steps.branch.outputs.exists != 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -48,13 +68,15 @@ jobs:
           gh run download "$run_id" --name documentation --dir bootstrap
           gh run download "$run_id" --name check-reports --dir bootstrap/reports
       - name: Initialize Pages branch
-        if: ${{ inputs.pr-number != 0 && steps.branch.outputs.exists != 'true' }}
+        if: ${{ steps.state.outputs.publish == 'true' && inputs.pr-number != 0 && steps.branch.outputs.exists != 'true' }}
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages
           folder: bootstrap
           force: false
       - name: Update main site or PR preview
+        id: update
+        if: ${{ steps.state.outputs.publish == 'true' }}
         uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages

@@ -1,6 +1,6 @@
 # Assignment 9: authentication and security
 
-`ASSIGNMENT-9` extends the main learning platform. Every router, including internal
+The authentication/security assignment extends the main learning platform. Every router, including internal
 health probes, is a child of `/api/v1`. The old `/v1` and `/health` URLs are removed.
 
 ## Access policy
@@ -66,7 +66,9 @@ Redis operations run in a worker thread; backend failures fail closed with 503.
 | `ACCESS_TOKEN_SECONDS` / `REFRESH_TOKEN_SECONDS` | `900` / `604800`; access expiry never exceeds the family deadline |
 
 The API ignores forwarding headers unless Uvicorn trusts the connecting proxy.
-The HTTPS overlay trusts only nginx's fixed private IP. nginx replaces incoming
+The HTTPS overlay starts Uvicorn directly and sets `FORWARDED_ALLOW_IPS` to
+nginx's explicit `TLS_PROXY_IP`. No runtime wrapper or DNS lookup script is used.
+nginx replaces incoming
 forwarding headers with the actual peer IP and TLS scheme; the API has no published
 host port. Keep Redis on a private network and use a shared Redis service for
 multiple API processes. Kubernetes examples require a `rate-limit-storage-uri`
@@ -93,7 +95,7 @@ untrusted local development certificate, then start the HTTPS stack:
 bash scripts/dev-certificate.sh
 docker compose --env-file .env.example \
   -f infra/docker-compose.yml -f infra/docker-compose.dev.yml \
-  -f infra/docker-compose.https.yml up --build -d nginx
+  -f infra/docker-compose.https.yml up --build -d --wait nginx
 curl --cacert infra/nginx/certs/fullchain.pem https://localhost:8443/api/v1/me
 ```
 
@@ -104,6 +106,13 @@ and `privkey.pem` through an absolute `TLS_CERT_DIR`; production certificates an
 renewal are operator-managed. Reload nginx after renewal. The certificate helper
 refuses to overwrite existing keys and generated certificates are ignored by Git
 and the image build context.
+
+Networks are scoped by the Compose project. The HTTPS proxy network is a normal
+bridge so nginx can publish its HTTP/HTTPS ports. The API has no published port.
+`TLS_PROXY_SUBNET` defaults to `172.30.90.0/24`, with nginx at `TLS_PROXY_IP`
+(`172.30.90.10`); the same value configures Uvicorn's proxy trust. For concurrent
+HTTPS stacks, set distinct project names, host ports, subnets and proxy addresses.
+nginx waits for the API's health check and resolves its address through Docker DNS.
 
 TLS 1.2 permits only ECDHE AEAD cipher suites; TLS 1.3 uses OpenSSL's modern default
 suites. TLS 1.0/1.1, session tickets and early data are disabled. HSTS has a one-year
@@ -128,11 +137,33 @@ execution, interpolated SQL, executable input, insecure token randomness,
 unverified JWTs and unsafe deserialization. Both fail on findings or scanner errors.
 Reports are written to `reports/security/`.
 
+Both scanners discover every existing `services/*/src` and `libs/*/src` with a
+workspace manifest. Bandit is resolved by `uv.lock` with `--locked`; Semgrep remains
+in a separate, pinned `uvx` environment. Do not install Semgrep into the application's
+environment. The current tool requirements were checked against
+[Semgrep's package metadata](https://github.com/semgrep/semgrep/blob/v1.186.0/cli/pyproject.toml)
+and [Bandit's installation guide](https://bandit.readthedocs.io/en/latest/start.html);
+no tool version upgrade was required.
+
+The static command also runs positive/negative fixtures for all eight custom rules
+using [Semgrep's native annotations](https://semgrep.dev/docs/writing-rules/testing-rules).
+Because native rule tests ignore rule paths, a separate scan verifies both that
+token randomness in `auth.py` is flagged and ordinary simulation randomness outside
+`auth.py`/`security.py` is allowed. TLS and JWT
+diagnostics are distinct. Old JSON files are deleted before invoking either tool;
+`static.exit` records the run outcome even when tool startup fails.
+
 ZAP uses a separate Compose project with temporary PostgreSQL data and no host
 ports. The runner seeds administrator, student and read-only accounts, published
 content, enrollments, completed lessons and practice quizzes. It verifies the HTTPS
 redirect, headers, request-size limit, private probes, role restrictions, TLS 1.2/1.3
 success and TLS 1.0/1.1 rejection before scanning.
+The scanner and target use an internal network with outbound access disabled.
+`DAST_SUBNET` defaults to `172.30.91.0/24`; nginx and Uvicorn share the explicit
+`DAST_PROXY_IP` (`172.30.91.10`). These are separate from the development HTTPS
+network; override both for concurrent scans. The target image is unique to the run
+by default; `DAST_IMAGE` can
+explicitly select a prebuilt image for iterative scans.
 
 The scanner image is pinned by digest and starts with `-silent` to use its bundled
 add-ons without downloading updates. Each scanner process has a 20-minute timeout.
@@ -154,9 +185,24 @@ check results and container logs under `reports/security/zap/`. Temporary creden
 files and the entire disposable stack are removed on exit. Active scanning mutates
 test data: the script has a fixed local target and cannot target a production URL.
 For scan-policy-only iterations after building the current API image, use
-`ZAP_SKIP_BUILD=1 just security-zap`; the default always builds the app.
-The `Security checks` workflow runs static analysis and ZAP on PRs and pushes to
-`main` or `ASSIGNMENT-9`.
+`DAST_IMAGE=<your-current-test-image> ZAP_SKIP_BUILD=1 just security-zap`;
+the default always builds the app. Use separate workspaces for concurrent scans
+so their local `reports/security/zap` output directories do not overlap.
+Normal PR/default-branch checks require static analysis through `checks.yml`.
+ZAP also runs automatically for API/auth, library, nginx/Compose, security-test,
+scanner, dependency and security-workflow changes, including deleted files. A
+missing comparison base triggers a scan. Documentation-only changes can skip ZAP.
+Run `just security-zap` locally, or dispatch **Security checks** with `zap` enabled.
+
+Security tests and scanner policies live in `tests/security/`; Compose invariants
+are pytest tests in `tests/test_infra.py`. The `prepare` container runs the HTTPS
+pytest test against the live API, seeds disposable data, and fetches OpenAPI over
+HTTP from that same API. It never imports `app.main` or constructs an ASGI app.
+Only the isolated DAST target enables its internal schema; nginx blocks OpenAPI,
+Swagger and ReDoc at the public edge. Ordinary pytest runs skip this live test;
+`just security-zap` runs it before scanning and retains `edge-junit.xml`.
+The Docker `security-tests` target includes locked test dependencies; the default
+application image contains runtime dependencies only.
 
 Reference documentation: [SlowAPI](https://slowapi.readthedocs.io/en/stable/),
 [nginx TLS](https://nginx.org/en/docs/http/ngx_http_ssl_module.html),

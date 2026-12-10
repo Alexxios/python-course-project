@@ -1832,6 +1832,7 @@ docs = [
 ]
 security = [
     { name = "bandit" },
+    { name = "pytest" },
 ]
 
 [package.metadata]
@@ -1884,7 +1885,10 @@ docs = [
     { name = "mkdocs", specifier = ">=1.6.1" },
     { name = "mkdocs-material", specifier = ">=9.8.0" },
 ]
-security = [{ name = "bandit", extras = ["toml"], specifier = ">=1.8.6" }]
+security = [
+    { name = "bandit", extras = ["toml"], specifier = ">=1.8.6" },
+    { name = "pytest", specifier = ">=9.2.0" },
+]
 
 [[package]]
 name = "python-dateutil"

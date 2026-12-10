@@ -28,12 +28,17 @@ jobs:
     permissions:
       actions: read
       contents: write
+      pull-requests: read
     with:
       pr-number: ${{ github.event.pull_request.number }}
 
   summary:
-    needs: publish
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    name: Publish Allure summary
+    needs: [checks, publish]
+    if: >-
+      ${{ !cancelled() && needs.checks.outputs.reports-ready == 'true' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -41,12 +46,14 @@ jobs:
       contents: read
       pull-requests: write
       checks: write
+      pages: read
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: check-reports
           path: incoming/
       - name: Collect Allure reports
+        id: collect
         # Exclude the custom summary.json files produced by just reports.
         run: |
           while IFS= read -r -d '' report; do
@@ -54,7 +61,20 @@ jobs:
             mkdir -p "allure-reports/$(dirname "$relative")"
             mv "$report" "allure-reports/$relative"
           done < <(find incoming -type d -name allure -prune -print0)
+          # A previous/embedded URL must not survive a failed deployment below.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for path in Path('allure-reports').rglob('summary.json'):
+              summary = json.loads(path.read_text())
+              summary.pop('remoteHref', None)
+              path.write_text(json.dumps(summary))
+          PY
       - name: Deploy Pages and wait for success
+        id: deploy
+        if: ${{ needs.publish.outputs.published == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 12
         # The publisher has released the shared Pages concurrency group.
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,10 +89,27 @@ jobs:
             exit 1
           fi
           gh run watch "$run_id" --exit-status --interval 5
+      - name: Resolve deployed Pages URL
+        id: url
+        if: ${{ steps.deploy.outcome == 'success' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
+        run: |
+          base_url=${PAGES_BASE_URL:-$(gh api "repos/$GH_REPO/pages" --jq .html_url)}
+          [[ "$base_url" == https://* ]]
+          echo "href=${base_url%/}/pr-preview/pr-$PR_NUMBER/" >> "$GITHUB_OUTPUT"
       - name: Post Allure summary
+        if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
         # 0.9 renders a separate row for every report, including empty scopes.
         uses: allure-framework/allure-action@v0.9.0
         with:
           report-directory: allure-reports/
-          remote-href: https://alexxios.github.io/python-course-project/pr-preview/pr-${{ github.event.pull_request.number }}/
+          remote-href: ${{ steps.url.outputs.href }}
           github-token: ${{ github.token }}
+      - name: Record publication status
+        if: ${{ !cancelled() && steps.url.outputs.href == '' }}
+        run: echo 'Hosted report unavailable for this run. See the check-reports artifact; no live preview link was added.' >> "$GITHUB_STEP_SUMMARY"

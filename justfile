@@ -1,6 +1,6 @@
 uv := env("UV", "uv")
-python := env("PYTHON", quote(uv) + " run --group dev python")
-scope_python := env("SCOPE_PYTHON", quote(uv) + ' run --exact $package_option --group dev python')
+python := env("PYTHON", quote(uv) + " run --locked --group dev python")
+scope_python := env("SCOPE_PYTHON", quote(uv) + ' run --locked --exact $package_option --group dev python')
 just := quote(just_executable()) + " --justfile " + quote(justfile())
 
 # List available commands.
@@ -10,7 +10,7 @@ help:
 # Install shared development/documentation tools.
 bootstrap:
     @test -f .env || cp .env.example .env
-    {{ quote(uv) }} sync --group dev --group docs
+    {{ quote(uv) }} sync --locked --group dev --group docs
 
 # Create a service, with an optional description.
 new-service $name $description="":
@@ -70,6 +70,8 @@ check $scope="": (_validate scope)
     if [[ -z "$scope" ]]; then
         {{ just }} check-generated || status=1
         {{ just }} docs || status=1
+        {{ just }} check-infra || status=1
+        {{ just }} security-static || status=1
     fi
     {{ just }} lint "$scope" || status=1
     {{ just }} test "$scope" || status=1
@@ -85,7 +87,7 @@ format $scope="": (_validate scope)
 
 # Build documentation.
 docs:
-    {{ quote(uv) }} run --group docs mkdocs build --strict
+    {{ quote(uv) }} run --locked --group docs mkdocs build --strict
 
 # Serve documentation locally.
 serve:
@@ -129,6 +131,14 @@ _all $command:
 # Static security checks; fail on findings and retain JSON reports.
 security-static:
     bash scripts/security-static.sh
+
+# Parse every supported Compose combination and enforce deployment invariants.
+check-infra:
+    {{ python }} -m pytest -o addopts= tests/test_infra.py
+
+# Deep property/API run; normal local and CI tests use the existing app profile.
+test-fuzz:
+    HYPOTHESIS_PROFILE=fuzz {{ just }} test services/app
 
 # Active OWASP ZAP scans against disposable local containers only.
 security-zap:
