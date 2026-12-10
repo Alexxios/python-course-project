@@ -91,8 +91,12 @@ default branch and waits for that specific deployment run to succeed. Only then
 does the official
 [allure-framework/allure-action](https://github.com/allure-framework/allure-action)
 post or update the summary **with links** to the hosted PR reports. If deployment
-fails or times out, it still posts test statistics without a hosted link; the job
-summary points to the retained `check-reports` artifact. The URL comes from the
+fails, times out, or the Pages URL cannot be resolved, the summary job fails and
+leaves the previous PR comment unchanged. It never replaces existing report
+links with an empty column. The job summary points to the retained `check-reports`
+artifact for the failed run; rerun the summary job to retry publication and update
+the comment. If updating `gh-pages` fails, the publisher fails and the summary job
+does not run. The URL comes from the
 Pages API, or the optional repository variable `PAGES_BASE_URL` for an explicitly
 configured public URL. A configured URL never bypasses the successful-deploy check.
 Embedded report URLs are removed from the summary input so failed deployments

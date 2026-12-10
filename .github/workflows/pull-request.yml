@@ -37,6 +37,7 @@ jobs:
     needs: [checks, publish]
     if: >-
       ${{ !cancelled() && needs.checks.outputs.reports-ready == 'true' &&
+          needs.publish.result == 'success' && needs.publish.outputs.published == 'true' &&
           github.event.pull_request.head.repo.full_name == github.repository &&
           github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
@@ -61,7 +62,7 @@ jobs:
             mkdir -p "allure-reports/$(dirname "$relative")"
             mv "$report" "allure-reports/$relative"
           done < <(find incoming -type d -name allure -prune -print0)
-          # A previous/embedded URL must not survive a failed deployment below.
+          # Only use the URL resolved from this run's successful deployment.
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -72,8 +73,6 @@ jobs:
           PY
       - name: Deploy Pages and wait for success
         id: deploy
-        if: ${{ needs.publish.outputs.published == 'true' }}
-        continue-on-error: true
         timeout-minutes: 12
         # The publisher has released the shared Pages concurrency group.
         env:
@@ -92,7 +91,6 @@ jobs:
       - name: Resolve deployed Pages URL
         id: url
         if: ${{ steps.deploy.outcome == 'success' }}
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -103,7 +101,8 @@ jobs:
           [[ "$base_url" == https://* ]]
           echo "href=${base_url%/}/pr-preview/pr-$PR_NUMBER/" >> "$GITHUB_OUTPUT"
       - name: Post Allure summary
-        if: ${{ !cancelled() && steps.collect.outcome == 'success' }}
+        # Leave the previous comment intact if publication or URL lookup fails.
+        if: ${{ success() && steps.url.outputs.href != '' }}
         # 0.9 renders a separate row for every report, including empty scopes.
         uses: allure-framework/allure-action@v0.9.0
         with:
@@ -112,4 +111,4 @@ jobs:
           github-token: ${{ github.token }}
       - name: Record publication status
         if: ${{ !cancelled() && steps.url.outputs.href == '' }}
-        run: echo 'Hosted report unavailable for this run. See the check-reports artifact; no live preview link was added.' >> "$GITHUB_STEP_SUMMARY"
+        run: echo 'Report publication failed. The existing Allure PR comment was left unchanged. See the check-reports artifact for this run.' >> "$GITHUB_STEP_SUMMARY"
