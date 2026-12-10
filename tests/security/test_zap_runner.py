@@ -25,7 +25,7 @@ def test_failed_build_cleans_up_and_keeps_failure_status(tmp_path):
     docker = binaries / "docker"
     docker.write_text(
         '#!/bin/sh\nprintf "%s\\n" "$*" >> "$CALLS"\n'
-        'case "$*" in *" build api") exit 2;; esac\nexit 0\n'
+        'case "$*" in *" build api checks") exit 2;; esac\nexit 0\n'
     )
     docker.chmod(0o755)
     environment = {

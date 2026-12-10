@@ -68,3 +68,6 @@ def test_compose_configuration(name, custom_network, tmp_path):
     if name == "security":
         assert all(not service.get("ports") for service in services.values())
         assert all(network.get("internal") for network in networks.values())
+        assert services["checks"]["image"] != services["api"]["image"]
+        assert "DATABASE_URL" not in services["checks"]["environment"]
+        assert "DATABASE_URL" not in services["prepare"]["environment"]

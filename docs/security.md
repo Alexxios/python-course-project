@@ -153,17 +153,34 @@ token randomness in `auth.py` is flagged and ordinary simulation randomness outs
 diagnostics are distinct. Old JSON files are deleted before invoking either tool;
 `static.exit` records the run outcome even when tool startup fails.
 
-ZAP uses a separate Compose project with temporary PostgreSQL data and no host
-ports. The runner seeds administrator, student and read-only accounts, published
-content, enrollments, completed lessons and practice quizzes. It verifies the HTTPS
-redirect, headers, request-size limit, private probes, role restrictions, TLS 1.2/1.3
-success and TLS 1.0/1.1 rejection before scanning.
+`just security-zap` runs the external security pipeline in this order:
+
+1. Build the ordinary application image and a separate test-runner image.
+2. Start disposable PostgreSQL, Redis, migrations, API and nginx with Compose;
+   wait for the API health check before running checks.
+3. Provision administrator, student and read-only accounts through the application's
+   existing CLI. Test processes receive account credentials, not database access.
+4. Run `tests/security/http/` from the independent `checks` container against HTTPS.
+   Individual tests cover TLS, headers, redirects, request limits, hidden endpoints,
+   login/logout, refresh rotation/replay and role boundaries.
+5. Prepare ZAP data through HTTP and fetch the running API's internal OpenAPI schema.
+   Run anonymous, student and administrator ZAP scans against the same nginx endpoint.
+6. Retain reports and logs, then remove the disposable stack, images and credentials,
+   including after failures.
+
+The HTTP checks never import application modules, construct an ASGI application,
+open a database connection or start a server. Their runner contains only the locked
+security dependencies exported from `uv.lock`, with no application source/package.
+Business fixtures are created through API requests; privileged account provisioning
+belongs to stand setup, outside pytest.
+
 The scanner and target use an internal network with outbound access disabled.
 `DAST_SUBNET` defaults to `172.30.91.0/24`; nginx and Uvicorn share the explicit
 `DAST_PROXY_IP` (`172.30.91.10`). These are separate from the development HTTPS
 network; override both for concurrent scans. The target image is unique to the run
 by default; `DAST_IMAGE` can
-explicitly select a prebuilt image for iterative scans.
+explicitly select a prebuilt image for iterative scans; its test-runner companion
+uses the same image reference with `-checks` appended to the tag.
 
 The scanner image is pinned by digest and starts with `-silent` to use its bundled
 add-ons without downloading updates. Each scanner process has a 20-minute timeout.
@@ -173,20 +190,21 @@ session lifecycle endpoints so the scanner cannot log itself out; API regression
 tests cover their successful and adversarial behavior. Disposable bearer tokens
 are injected only for the nginx target. DAST limits are deliberately raised so
 scanner requests reach application logic; normal limits, malformed input and
-spoofed forwarding headers are tested separately. Specs are exported offline while
-production schema endpoints remain disabled. ZAP's packaged scanner accepts the
+spoofed forwarding headers are tested separately. Specs are fetched from the live
+API over the private network; nginx blocks schema and documentation endpoints. ZAP's packaged scanner accepts the
 self-signed test endpoint; the TLS smoke tests verify the generated certificate.
 
 The runner fails on warnings, findings, setup failures and scanner errors. Only DOM-based XSS is excluded because production
 serves JSON with docs disabled; reflected XSS and server-side injection rules remain
 enabled. Timestamp disclosure is informational because UTC lifecycle timestamps
-are documented API response fields. There are no blanket alert suppressions. Reports include HTML, JSON, Markdown, edge
-check results and container logs under `reports/security/zap/`. Temporary credential
+are documented API response fields. There are no blanket alert suppressions. Reports include HTML, JSON, Markdown, individual HTTP test results in
+`http-junit.xml`, and container logs under `reports/security/zap/`. Temporary credential
 files and the entire disposable stack are removed on exit. Active scanning mutates
 test data: the script has a fixed local target and cannot target a production URL.
 For scan-policy-only iterations after building the current API image, use
 `DAST_IMAGE=<your-current-test-image> ZAP_SKIP_BUILD=1 just security-zap`;
-the default always builds the app. Use separate workspaces for concurrent scans
+both the app image and its `-checks` companion must already exist. The default
+builds both images. Use separate workspaces for concurrent scans
 so their local `reports/security/zap` output directories do not overlap.
 Normal PR/default-branch checks require static analysis through `checks.yml`.
 ZAP also runs automatically for API/auth, library, nginx/Compose, security-test,
@@ -195,14 +213,11 @@ missing comparison base triggers a scan. Documentation-only changes can skip ZAP
 Run `just security-zap` locally, or dispatch **Security checks** with `zap` enabled.
 
 Security tests and scanner policies live in `tests/security/`; Compose invariants
-are pytest tests in `tests/test_infra.py`. The `prepare` container runs the HTTPS
-pytest test against the live API, seeds disposable data, and fetches OpenAPI over
-HTTP from that same API. It never imports `app.main` or constructs an ASGI app.
-Only the isolated DAST target enables its internal schema; nginx blocks OpenAPI,
-Swagger and ReDoc at the public edge. Ordinary pytest runs skip this live test;
-`just security-zap` runs it before scanning and retains `edge-junit.xml`.
-The Docker `security-tests` target includes locked test dependencies; the default
-application image contains runtime dependencies only.
+are pytest tests in `tests/test_infra.py`. The live HTTP suite has its own
+`tests/security/pytest.ini` and runs only against a ready stand. Ordinary repository
+tests exclude that suite; `just security-zap` runs it explicitly. Tests of the CI
+runner and Semgrep rules remain separate tooling checks; they do not count as
+security checks of the running service. Bandit/Semgrep need source code, not a stand.
 
 Reference documentation: [SlowAPI](https://slowapi.readthedocs.io/en/stable/),
 [nginx TLS](https://nginx.org/en/docs/http/ngx_http_ssl_module.html),

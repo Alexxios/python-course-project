@@ -17,7 +17,7 @@ WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/security.yml
         ("services/app/src/app/security.py", True, "true"),
         ("infra/nginx/default.conf.template", False, "true"),
         ("infra/docker-compose.https.yml", True, "true"),
-        ("tests/security/zap/test_https.py", False, "true"),
+        ("tests/security/http/test_auth.py", False, "true"),
         ("uv.lock", False, "true"),
         ("docs/platform.md", False, "false"),
     ],

@@ -1832,6 +1832,7 @@ docs = [
 ]
 security = [
     { name = "bandit" },
+    { name = "httpx" },
     { name = "pytest" },
 ]
 
@@ -1887,6 +1888,7 @@ docs = [
 ]
 security = [
     { name = "bandit", extras = ["toml"], specifier = ">=1.8.6" },
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "pytest", specifier = ">=9.2.0" },
 ]
 

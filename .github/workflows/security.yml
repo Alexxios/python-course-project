@@ -104,6 +104,6 @@ jobs:
             reports/security/zap/*.md
             reports/security/zap/containers.log
             reports/security/zap/exit-code.txt
-            reports/security/zap/edge-junit.xml
+            reports/security/zap/http-junit.xml
           if-no-files-found: error
           retention-days: 14
