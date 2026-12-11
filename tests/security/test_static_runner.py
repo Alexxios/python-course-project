@@ -15,6 +15,8 @@ def test_scanner_startup_failure_discards_reports_and_scans_all_members(tmp_path
     reports.mkdir(parents=True)
     for name in ("bandit", "semgrep", "semgrep-tests", "semgrep-paths"):
         (reports / f"{name}.json").write_text("old successful report")
+    for name in ("bandit.sarif", "semgrep.sarif", "static.html", "static.tmp.html"):
+        (reports / name).write_text("old successful report")
     binaries = tmp_path / "bin"
     binaries.mkdir()
     for name in ("uv", "uvx"):
@@ -36,6 +38,10 @@ def test_scanner_startup_failure_discards_reports_and_scans_all_members(tmp_path
     assert not (reports / "bandit.json").exists()
     assert not (reports / "semgrep.json").exists()
     assert not (reports / "semgrep-paths.json").exists()
+    for name in ("bandit.sarif", "semgrep.sarif", "static.html", "static.tmp.html"):
+        assert not (reports / name).exists()
+    for name in ("bandit", "semgrep"):
+        assert (reports / f"{name}.exit").read_text() == "2\n"
     assert (reports / "semgrep-tests.json").read_text() == ""
     calls = (tmp_path / "calls").read_text().splitlines()
     for source in ("services/app/src", "services/other/src", "libs/shared/src"):

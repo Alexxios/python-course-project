@@ -6,6 +6,9 @@ on:
       changed-since:
         type: string
         default: ""
+    outputs:
+      zap-selected:
+        value: ${{ jobs.changes.outputs.zap }}
   workflow_dispatch:
     inputs:
       zap:

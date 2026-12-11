@@ -137,6 +137,27 @@ execution, interpolated SQL, executable input, insecure token randomness,
 unverified JWTs and unsafe deserialization. Both fail on findings or scanner errors.
 Reports are written to `reports/security/`.
 
+Static scans produce Bandit and Semgrep SARIF files and a combined `static.html`
+using [Microsoft SARIF Tools](https://github.com/microsoft/sarif-tools). The HTML
+groups findings by severity, rule and source location. Both scanners run once;
+Semgrep also retains its native JSON. `sarif-tools` is pinned in the separate
+`security-reporting` dependency group, outside the HTTP test container.
+Rendering runs even when findings fail the scan gate; scanner or renderer errors
+still fail CI. Local usage: `just security-static`, then open
+`reports/security/static.html`.
+
+The shared reporting job waits for security checks and publishes a
+`security/` section alongside the other Pages reports, including failed checks.
+It links the combined static HTML, native ZAP HTML/Markdown for each scan identity,
+and the HTTP/TLS test results. Missing reports are marked unavailable; a ZAP run
+excluded by the path filter is marked skipped. Native scanner exit statuses
+remain authoritative for the CI gate, independently of HTML generation.
+Only the selected reports enter Pages; container logs, OpenAPI fixtures and
+scanner-rule test fixtures stay in the downloadable CI artifacts.
+After a successful deployment, one updated security link in the PR points to this
+section. It does not duplicate Allure's test statistics. The default-branch URL is
+`/reports/security/`; PRs use `/pr-preview/pr-<number>/security/`.
+
 Both scanners discover every existing `services/*/src` and `libs/*/src` with a
 workspace manifest. Bandit is resolved by `uv.lock` with `--locked`; Semgrep remains
 in a separate, pinned `uvx` environment. Do not install Semgrep into the application's

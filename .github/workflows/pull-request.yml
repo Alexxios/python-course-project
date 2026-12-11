@@ -109,6 +109,15 @@ jobs:
           report-directory: allure-reports/
           remote-href: ${{ steps.url.outputs.href }}
           github-token: ${{ github.token }}
+      - name: Link published security reports
+        if: ${{ !cancelled() && steps.url.outputs.href != '' }}
+        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
+        with:
+          header: security-reports
+          message: |
+            [Security reports — Bandit, Semgrep, OWASP ZAP and HTTPS checks](${{ steps.url.outputs.href }}security/)
+
+            HTML reports for [this CI run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}), including failed or skipped checks. Detailed findings remain separate from the Allure test summary.
       - name: Record publication status
         if: ${{ !cancelled() && steps.url.outputs.href == '' }}
         run: echo 'Report publication failed. The existing Allure PR comment was left unchanged. See the check-reports artifact for this run.' >> "$GITHUB_STEP_SUMMARY"

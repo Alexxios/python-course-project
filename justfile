@@ -128,7 +128,7 @@ _all $command:
     {{ just }} "$command" integration || status=1
     exit "$status"
 
-# Static security checks; fail on findings and retain JSON reports.
+# Static security checks; fail on findings and retain SARIF/HTML reports.
 security-static:
     bash scripts/security-static.sh
 

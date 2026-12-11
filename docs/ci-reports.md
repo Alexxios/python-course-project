@@ -10,6 +10,9 @@ A separate tooling job checks the generated README, runs `just check-infra` and
 builds documentation. Static security runs through the reusable `security.yml`. ZAP additionally runs
 for API/auth, nginx/Compose and other security-relevant changes (see
 [Security checks](security.md#static-analysis-and-dynamic-tests)).
+The reporting job also waits for security and collects its artifacts, including
+when scans fail. It publishes the native static-analysis and ZAP HTML reports
+through the [security report index](security.md#static-analysis-and-dynamic-tests).
 The final **Repository checks** job requires discovery, tooling, all selected
 members, applicable security checks and report generation to succeed. Failed, skipped or
 cancelled dependencies fail this gate. Publication is independent of this gate.
@@ -109,7 +112,10 @@ reads only Allure report folders, excluding the custom `summary.json` files from
 `just reports`. It is pinned to `v0.9.0`, whose native table has one row per report,
 including empty matrix members. Dependabot excludes `0.10+` because those releases
 switch to an aggregate table. The `summary` job only prepares the inputs and invokes this action once; it
-does not post a second PR comment. `build_reports.py` produces Pages indexes and
+does not post a second test summary. A separate sticky security comment links to
+the published security index and the corresponding CI run, without repeating
+Allure statistics. Both comments are updated only after successful Pages deployment.
+`build_reports.py` produces Pages indexes and
 badge data, not a PR summary. There is no custom comment renderer.
 Rechecked on 2026-12-04: [v0.10.3](https://github.com/allure-framework/allure-action/blob/v0.10.3/src/index.ts)
 still delegates to `renderReportSummaryMarkdown`; the
@@ -240,6 +246,11 @@ endpoints in existing member READMEs, `templates/service/*/README.md`,
 ├── ci-reports/                        This guide
 └── reports/
     ├── index.html                     Links and status for every scope
+    ├── security/
+    │   ├── index.html                 Scanner/pipeline statuses and report links
+    │   ├── static.html                Bandit + Semgrep, rendered by SARIF Tools
+    │   ├── {bandit,semgrep}.sarif      Native static-analysis results
+    │   └── zap/                       Native HTML/Markdown scans and HTTP JUnit
     ├── services/<name>/
     │   ├── index.html                 Only this service's check results
     │   ├── badges/{lint,tests,coverage}.json

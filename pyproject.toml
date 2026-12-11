@@ -55,9 +55,12 @@ dev = [
     "pre-commit>=4.7.0",
 ]
 security = [
-    "bandit[toml]>=1.8.6",
+    "bandit[sarif,toml]>=1.8.6",
     "pytest>=9.2.0",
     "httpx>=0.28.1",
+]
+security-reporting = [
+    "sarif-tools==3.0.5",
 ]
 docs = [
     "mkdocs>=1.6.1",
