@@ -3,12 +3,14 @@
 from fastapi import APIRouter, HTTPException, Request
 from sqlalchemy import select, update
 
-from app.dependencies import DB, CurrentUser, Limit, Offset, ResourceId, page
+from api_support.pagination import Limit, Offset, Page
+from api_support.rate_limit import RateLimitedRoute
+from app.dependencies import DB, CurrentUser, ResourceId
 from app.learning import grade_answers
 from app.models import PracticeQuiz, now
 from app.practice import generate_practice, practice_view
-from app.rate_limit import RateLimitedRoute
-from app.schemas import Page, PracticeRequest, PracticeView, Submission
+from app.schemas import PracticeRequest, PracticeView, Submission
+from db_support.pagination import page
 
 router = APIRouter(
     route_class=RateLimitedRoute, prefix="/me/practice-quizzes", tags=["personalized practice"]

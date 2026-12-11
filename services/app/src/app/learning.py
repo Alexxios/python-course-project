@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies import get_or_404
+from api_support.database import get_or_404
 from app.models import Completion, Course, Enrollment, Lesson, Question
 from app.schemas import CourseView, Progress, Submission
 

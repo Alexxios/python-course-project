@@ -6,10 +6,10 @@ from slowapi import Limiter
 from sqlalchemy import delete, select, update
 from starlette.concurrency import run_in_threadpool
 
+from api_support.rate_limit import RateLimitedRoute
 from app.config import Settings
 from app.dependencies import DB, Auth, CurrentUser, unauthorized
 from app.models import AuthSession, User, now
-from app.rate_limit import RateLimitedRoute
 from app.schemas import ChangePassword, Login, Refresh, Register, Tokens, UserView
 from app.security import DUMMY_HASH, PASSWORD_HASH, issue_tokens, token_digest
 

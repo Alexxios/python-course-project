@@ -1,11 +1,11 @@
-"""Per-request transactions, authentication, authorization, and pagination."""
+"""Per-request transactions, authentication, and authorization."""
 
 from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Path, Query, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import AuthSession, User, now
@@ -20,8 +20,6 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
 
 
 DB = Annotated[AsyncSession, Depends(get_session, scope="function")]
-Limit = Annotated[int, Query(ge=1, le=100)]
-Offset = Annotated[int, Query(ge=0, le=2147483647)]
 ResourceId = Annotated[int, Path(ge=1, le=2147483647)]
 FilterId = Annotated[int, Query(ge=1, le=2147483647)]
 
@@ -69,23 +67,6 @@ async def require_admin(user: CurrentUser) -> User:
 
 
 Admin = Annotated[User, Depends(require_admin)]
-
-
-async def get_or_404(db: AsyncSession, model, identity: int):
-    record = await db.get(model, identity)
-    if record is None:
-        raise HTTPException(404, "Resource not found")
-    return record
-
-
-async def page(db: AsyncSession, statement, limit: int, offset: int) -> dict:
-    total = await db.scalar(select(func.count()).select_from(statement.order_by(None).subquery()))
-    return {
-        "items": list(await db.scalars(statement.limit(limit).offset(offset))),
-        "total": total,
-        "limit": limit,
-        "offset": offset,
-    }
 
 
 async def require_business_access(request: Request, user: CurrentUser) -> None:

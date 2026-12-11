@@ -1,0 +1,57 @@
+[project]
+name = "api_support"
+version = "0.1.0"
+description = "Reusable FastAPI security, errors, and API contracts."
+authors = [{ name = "Ace of Cups", email = "aglotov@ithse.ru" }]
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+# Runtime versions are managed in the workspace root pyproject.toml.
+dependencies = [
+    "fastapi",
+    "pydantic",
+    "slowapi",
+    "redis",
+    "sqlalchemy[asyncio]",
+    "starlette",
+]
+
+
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+# End of build dependencies.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed", "rate-limit.env"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Load shared workspace hooks while retaining this member's pytest configuration.
+addopts = [
+    "--confcutdir=../..",
+    "--import-mode=importlib",
+    "--cov",
+    "--cov-report=term-missing",
+    "--cov-report=html:../../reports/libs/api_support/coverage",
+    "--cov-report=xml:../../reports/libs/api_support/coverage.xml",
+    "--cov-report=json:../../reports/libs/api_support/coverage.json",
+    "--junitxml=../../reports/libs/api_support/junit.xml",
+    "--alluredir=../../reports/libs/api_support/allure-results",
+    "--clean-alluredir",
+    "--video=retain-on-failure",
+    "--output=../../reports/libs/api_support/playwright",
+]
+
+[tool.coverage.run]
+source = ["src"]
+data_file = "../../reports/libs/api_support/.coverage"
+branch = true
+relative_files = true
+
+[tool.coverage.report]
+include_namespace_packages = true
+show_missing = true
