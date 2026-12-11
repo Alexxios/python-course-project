@@ -116,12 +116,13 @@ jobs:
           REPORT_BASE_URL: ${{ steps.url.outputs.href }}security/
         run: |
           python3 - <<'PY'
+          import html
           import os
           import re
           from pathlib import Path
           from urllib.parse import urljoin
           summary = Path('incoming/security/comment.md').read_text()
-          summary = re.sub(r'\]\(([^)]+)\)', lambda match: '](' + urljoin(os.environ['REPORT_BASE_URL'], match[1]) + ')', summary)
+          summary = re.sub(r'href="([^"]+)"', lambda match: 'href="' + html.escape(urljoin(os.environ['REPORT_BASE_URL'], html.unescape(match[1])), quote=True) + '"', summary)
           Path('security-comment.md').write_text(summary)
           PY
       - name: Post security tables

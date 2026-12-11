@@ -3,12 +3,18 @@
 import json
 import os
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from scripts.security_reports import build_security, scanner, zap_scan
+
+
+def comment_rows(text):
+    root = ET.fromstring(f"<root>{text}</root>")
+    return [["".join(cell.itertext()).strip() for cell in row] for row in root.findall(".//tr")]
 
 
 @pytest.fixture
@@ -75,7 +81,7 @@ def test_publish_native_reports_without_logs_credentials_or_stale_files(report_t
     assert "&lt;untrusted revision&gt;" in html
     assert "<untrusted revision>" not in html
     markdown = (output / "comment.md").read_text()
-    assert "| Bandit | Passed | 0 | 0 | 0 | 0 | 0 | [HTML](static.html) |" in markdown
+    assert ["Bandit", "Passed", "0", "0", "0", "0", "0", "HTML"] in comment_rows(markdown)
 
 
 @pytest.mark.parametrize("report", [None, "not JSON", '{"runs": []}'])
@@ -121,7 +127,7 @@ def test_skipped_zap_is_explicit_and_does_not_publish_stale_scans(report_tree, m
     assert not (reports / "security/zap/admin.html").exists()
     markdown = (reports / "security/comment.md").read_text()
     for role in ("anonymous", "student", "admin"):
-        assert f"| {role} | Skipped | — | — | — | — | — | Unavailable |" in markdown
+        assert [role, "Skipped", "—", "—", "—", "—", "—", "Unavailable"] in comment_rows(markdown)
 
 
 def test_sarif_counts_result_levels_rule_defaults_and_unknown_levels(report_tree):
@@ -154,9 +160,8 @@ def test_sarif_counts_result_levels_rule_defaults_and_unknown_levels(report_tree
     assert row["findings"] == 8
     assert row["severities"] == {"error": 2, "warning": 2, "note": 2, "none": 1, "unknown": 1}
     build_security(environment, reports)
-    assert (
-        "| Semgrep | Failed | 2 | 2 | 2 | 1 | 1 | [HTML](static.html) |"
-        in (reports / "security/comment.md").read_text()
+    assert ["Semgrep", "Failed", "2", "2", "2", "1", "1", "HTML"] in comment_rows(
+        (reports / "security/comment.md").read_text()
     )
 
 
@@ -196,8 +201,10 @@ def test_zap_counts_alert_groups_and_uses_each_scan_exit_code(report_tree, code,
     assert row["severities"] == {"high": 1, "medium": 1, "low": 1, "informational": 1, "unknown": 1}
     build_security(environment, reports)
     markdown = (reports / "security/comment.md").read_text()
-    assert f"| student | {outcome} | 1 | 1 | 1 | 1 | 1 | [HTML](zap/student.html) |" in markdown
-    assert "| anonymous | Unavailable | — | — | — | — | — | Unavailable |" in markdown
+    assert ["student", outcome, "1", "1", "1", "1", "1", "HTML"] in comment_rows(markdown)
+    assert ["anonymous", "Unavailable", "—", "—", "—", "—", "—", "Unavailable"] in comment_rows(
+        markdown
+    )
 
 
 @pytest.mark.parametrize(
@@ -237,6 +244,6 @@ def test_workflow_resolves_report_links_against_deployed_url(report_tree, tmp_pa
         check=True,
     )
     comment = (tmp_path / "security-comment.md").read_text()
-    assert comment.count(f"[HTML]({base}static.html)") == 2
-    assert f"[HTML]({base}zap/admin.html)" in comment
-    assert "[HTML](static.html)" not in comment
+    assert comment.count(f'href="{base}static.html"') == 2
+    assert f'href="{base}zap/admin.html"' in comment
+    assert 'href="static.html"' not in comment

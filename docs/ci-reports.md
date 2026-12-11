@@ -113,9 +113,10 @@ reads only Allure report folders, excluding the custom `summary.json` files from
 including empty matrix members. Dependabot excludes `0.10+` because those releases
 switch to an aggregate table. The `summary` job only prepares the inputs and invokes this action once; it
 does not post a second test summary. A separate sticky security comment contains
-tables with each scanner/scan identity's status, findings by severity and direct
+sections with each scanner/scan identity's status, findings by severity and direct
 HTML links. It does not repeat Allure statistics.
-The reporting job prepares this Markdown from the native reports; the summary
+Both sections share one HTML table so corresponding columns have identical widths
+in GitHub comments. The reporting job prepares this comment from the native reports; the summary
 job resolves its relative links against the successfully deployed Pages URL.
 Both comments are updated only after successful Pages deployment.
 `build_reports.py` produces Pages indexes and
