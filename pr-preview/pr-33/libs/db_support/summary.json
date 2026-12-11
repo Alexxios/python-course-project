@@ -1,0 +1,36 @@
+{
+  "path": "libs/db_support",
+  "badges": {
+    "lint": {
+      "schemaVersion": 1,
+      "label": "lint",
+      "message": "passing",
+      "color": "brightgreen"
+    },
+    "tests": {
+      "schemaVersion": 1,
+      "label": "tests",
+      "message": "11 passed",
+      "color": "brightgreen"
+    },
+    "coverage": {
+      "schemaVersion": 1,
+      "label": "coverage",
+      "message": "94.4%",
+      "color": "brightgreen"
+    }
+  },
+  "tests": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "coverage": {
+    "covered": 68,
+    "total": 72,
+    "percent": 94.44444444444444
+  },
+  "has_coverage": true,
+  "has_allure": true,
+  "back": "../../"
+}

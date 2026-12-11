@@ -1,0 +1,36 @@
+{
+  "path": "libs/api_support",
+  "badges": {
+    "lint": {
+      "schemaVersion": 1,
+      "label": "lint",
+      "message": "passing",
+      "color": "brightgreen"
+    },
+    "tests": {
+      "schemaVersion": 1,
+      "label": "tests",
+      "message": "20 passed",
+      "color": "brightgreen"
+    },
+    "coverage": {
+      "schemaVersion": 1,
+      "label": "coverage",
+      "message": "100.0%",
+      "color": "brightgreen"
+    }
+  },
+  "tests": {
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0
+  },
+  "coverage": {
+    "covered": 116,
+    "total": 116,
+    "percent": 100.0
+  },
+  "has_coverage": true,
+  "has_allure": true,
+  "back": "../../"
+}
