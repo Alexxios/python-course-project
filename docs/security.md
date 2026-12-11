@@ -163,8 +163,8 @@ Unrecognized severities have an Unknown column. Missing/skipped results show
 matching its HTML summary, rather than affected URLs. Each ZAP container's exit
 code is retained separately, so a failed scan cannot inherit another identity's
 success. Status follows the scanner and configured policy; permitted findings
-remain included in the counts. Overall pipeline statuses also expose setup,
-HTTP-test, renderer or teardown failures. The tables do not duplicate Allure's
+remain included in the counts. The HTML index retains overall pipeline statuses
+for setup, HTTP-test, renderer or teardown failures. The tables do not duplicate Allure's
 test statistics. The default-branch URL is
 `/reports/security/`; PRs use `/pr-preview/pr-<number>/security/`.
 

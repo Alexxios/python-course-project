@@ -114,7 +114,7 @@ including empty matrix members. Dependabot excludes `0.10+` because those releas
 switch to an aggregate table. The `summary` job only prepares the inputs and invokes this action once; it
 does not post a second test summary. A separate sticky security comment contains
 tables with each scanner/scan identity's status, findings by severity and direct
-HTML links, plus the corresponding CI run. It does not repeat Allure statistics.
+HTML links. It does not repeat Allure statistics.
 The reporting job prepares this Markdown from the native reports; the summary
 job resolves its relative links against the successfully deployed Pages URL.
 Both comments are updated only after successful Pages deployment.

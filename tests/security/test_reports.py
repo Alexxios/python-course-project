@@ -239,5 +239,4 @@ def test_workflow_resolves_report_links_against_deployed_url(report_tree, tmp_pa
     comment = (tmp_path / "security-comment.md").read_text()
     assert comment.count(f"[HTML]({base}static.html)") == 2
     assert f"[HTML]({base}zap/admin.html)" in comment
-    assert "[CI run](https://github.com/example/project/actions/runs/123)" in comment
     assert "[HTML](static.html)" not in comment
