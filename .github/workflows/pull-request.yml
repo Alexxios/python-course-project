@@ -87,6 +87,21 @@ jobs:
             echo '::error::Pages dispatch did not return a valid workflow run ID'
             exit 1
           fi
+          # A successful dispatch can return before the run is visible to the API.
+          # Probe the same run endpoint used by gh run watch; retry only HTTP 404.
+          error_file="$RUNNER_TEMP/pages-run-error.txt"
+          for attempt in {1..12}; do
+            if gh api "repos/$GH_REPO/actions/runs/$run_id?exclude_pull_requests=true" \
+              --silent 2> "$error_file"; then
+              break
+            fi
+            if ! grep -q 'HTTP 404' "$error_file" || [[ "$attempt" == 12 ]]; then
+              cat "$error_file" >&2
+              echo '::error::Could not read the dispatched Pages run'
+              exit 1
+            fi
+            sleep 5
+          done
           gh run watch "$run_id" --exit-status --interval 5
       - name: Resolve deployed Pages URL
         id: url
