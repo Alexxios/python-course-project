@@ -2,6 +2,10 @@
 
 ## Checks
 
+`ci.yml` automatically starts only for pushes to `main`, using a trigger-level
+branch filter. Feature-branch pushes do not create skipped default-branch runs;
+pull requests run `pull-request.yml`. Manual default-branch runs remain available.
+
 `checks.yml` is shared by default-branch and pull-request workflows. It discovers
 `services/*/pyproject.toml` and `libs/*/pyproject.toml` for a dynamic job matrix,
 including an independent `monorepo` job even when there are no members.
@@ -189,7 +193,8 @@ the first preview; the publisher fails instead of creating a preview-only root s
 
 Keep Pages configured with **GitHub Actions** as its source. `pages.yml` runs
 on the default branch, preserving the existing main-only `github-pages`
-environment policy. Default-branch CI triggers it through `workflow_run`; PRs
+environment policy. Default-branch CI triggers it through `workflow_run`, filtered
+to runs on `main`; PRs
 dispatch it explicitly before posting their summary, and manual runs remain
 available. The workflow must exist on the default branch before either trigger
 can be used. The downloadable `check-reports` artifact remains available as well.

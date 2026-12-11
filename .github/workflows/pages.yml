@@ -3,6 +3,7 @@ name: Deploy Pages
 on:
   workflow_run:
     workflows: [Default branch checks and Pages deployment]
+    branches: [main]
     types: [completed]
   workflow_dispatch:
 
