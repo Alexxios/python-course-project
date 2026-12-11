@@ -9,6 +9,7 @@ from pathlib import Path
 
 from codegen import ROOT, members
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from security_reports import build_security
 
 REPORTS = ROOT / "reports"
 
@@ -112,6 +113,7 @@ def build() -> None:
             if directory.is_dir() and directory.relative_to(REPORTS).as_posix() not in paths:
                 shutil.rmtree(directory)
     rows = [summarize(path) for path in paths]
+    build_security(environment, REPORTS)
     for row in rows:
         (REPORTS / row["path"] / "index.html").write_text(
             environment.get_template("member.html.jinja").render(member=row)

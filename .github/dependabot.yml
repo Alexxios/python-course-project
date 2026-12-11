@@ -2,7 +2,8 @@ version: 2
 updates:
 - package-ecosystem: github-actions
   directory: /
-  # Allure Action 0.10+ replaces per-report rows with an aggregate table.
+  # Rechecked 2026-12-04 through 0.10.3: total/environment rows lose empty scope rows.
+  # Keep the native 0.9 per-report table; review the pin periodically (docs/ci-reports.md).
   ignore:
   - dependency-name: allure-framework/allure-action
     versions: [">=0.10.0"]

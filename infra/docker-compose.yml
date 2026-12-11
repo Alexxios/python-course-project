@@ -38,7 +38,7 @@ services:
     image: prom/prometheus:v3.16.0
     restart: unless-stopped
     ports:
-      - "127.0.0.1:9090:9090"
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     volumes:
       - ./prometheus:/etc/prometheus:ro
       - prometheus-data:/prometheus
@@ -47,7 +47,7 @@ services:
     image: grafana/grafana:13.3.2
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
     environment:
       GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:

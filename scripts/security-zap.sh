@@ -1,47 +1,92 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # A unique project name ensures teardown cannot touch the developer's stack.
-project="assignment9-zap-$$"
-export DAST_CERT_DIR DAST_MOUNT_DIR
-DAST_CERT_DIR=$(mktemp -d)
-# Stage bind mounts outside protected macOS Documents folders; Docker builds still
-# stream the repository as their build context. No host secrets are copied.
-DAST_MOUNT_DIR=$(mktemp -d)
+project="learning-zap-$$-$(date +%s)"
+export DAST_CERT_DIR DAST_MOUNT_DIR DAST_IMAGE
+DAST_CERT_DIR=""
+DAST_MOUNT_DIR=""
+remove_image=0
+if [[ -z "${DAST_IMAGE:-}" ]]; then remove_image=1; fi
+DAST_IMAGE=${DAST_IMAGE:-$project:local}
+compose=(docker compose -p "$project" -f infra/docker-compose.security.yml)
+mkdir -p reports/security/zap
+# Clear old output before setup, including logs and any interrupted-run credentials.
+rm -f reports/security/zap/{anonymous,student,admin}.{html,json,md,exit} \
+    reports/security/zap/*-openapi.json reports/security/zap/edge-checks.json \
+    reports/security/zap/{exit-code.txt,containers.log,tokens.json,edge-junit.xml,http-junit.xml}
+cleanup() {
+    exit_code=$?
+    # Cleanup must continue even when one teardown/report-copy command fails.
+    set +e
+    if [[ -n "$DAST_CERT_DIR" && -n "$DAST_MOUNT_DIR" ]]; then
+        "${compose[@]}" logs --no-color > reports/security/zap/containers.log 2>&1
+        "${compose[@]}" down --volumes --remove-orphans || exit_code=1
+    fi
+    if [[ -d "$DAST_MOUNT_DIR/reports" ]]; then
+        rm -f "$DAST_MOUNT_DIR/reports/tokens.json" || exit_code=1
+        cp -R "$DAST_MOUNT_DIR/reports/." reports/security/zap/ || exit_code=1
+    fi
+    rm -f reports/security/zap/tokens.json
+    [[ -z "$DAST_CERT_DIR" ]] || rm -rf "$DAST_CERT_DIR"
+    [[ -z "$DAST_MOUNT_DIR" ]] || rm -rf "$DAST_MOUNT_DIR"
+    if [[ "$remove_image" == 1 ]]; then docker image rm "$DAST_IMAGE" "$DAST_IMAGE-checks" > /dev/null 2>&1; fi
+    printf '%s\n' "$exit_code" > reports/security/zap/exit-code.txt
+    exit "$exit_code"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+# Stage mounts outside protected macOS Documents; never copy host secrets.
+DAST_CERT_DIR=$(mktemp -d /tmp/learning-zap-cert.XXXXXX)
+DAST_MOUNT_DIR=$(mktemp -d /tmp/learning-zap-mount.XXXXXX)
 cp infra/nginx/error.json "$DAST_MOUNT_DIR/error.json"
 cp infra/nginx/nginx.conf "$DAST_MOUNT_DIR/nginx.conf"
 cp infra/nginx/default.conf.template "$DAST_MOUNT_DIR/default.conf.template"
-cp -R security "$DAST_MOUNT_DIR/security"
+cp -R tests/security "$DAST_MOUNT_DIR/security"
 mkdir "$DAST_MOUNT_DIR/reports"
 chmod 755 "$DAST_MOUNT_DIR"
 chmod 777 "$DAST_MOUNT_DIR/reports"
-compose=(docker compose -p "$project" -f infra/docker-compose.security.yml)
-mkdir -p reports/security/zap
-# Do not present an older successful report if a subsequent run fails during setup.
-rm -f reports/security/zap/{anonymous,student,admin}.{html,json,md} \
-    reports/security/zap/*-openapi.json reports/security/zap/edge-checks.json \
-    reports/security/zap/exit-code.txt
-cleanup() {
-    exit_code=$?
-    "${compose[@]}" logs --no-color > reports/security/zap/containers.log 2>&1 || true
-    "${compose[@]}" down --volumes --remove-orphans || true
-    rm -f "$DAST_MOUNT_DIR/reports/tokens.json"
-    cp -R "$DAST_MOUNT_DIR/reports/." reports/security/zap/
-    rm -f reports/security/zap/tokens.json
-    rm -rf "$DAST_CERT_DIR" "$DAST_MOUNT_DIR"
-    printf '%s\n' "$exit_code" > reports/security/zap/exit-code.txt
-}
-trap cleanup EXIT
 bash scripts/dev-certificate.sh "$DAST_CERT_DIR"
 if [[ "${ZAP_SKIP_BUILD:-0}" == 1 ]]; then
-    docker image inspect learning-platform-security:local > /dev/null
+    docker image inspect "$DAST_IMAGE" > /dev/null
+    docker image inspect "$DAST_IMAGE-checks" > /dev/null
 else
-    "${compose[@]}" build api
+    "${compose[@]}" build api checks
 fi
-"${compose[@]}" up --no-build -d nginx
+# Start and health-check the target before provisioning or running any checks.
+"${compose[@]}" up --no-build -d --wait nginx
 "${compose[@]}" exec -T nginx nginx -t
-"${compose[@]}" run --rm --no-deps prepare
+
+# Bootstrap disposable accounts through the application's administrative interface.
+# No database credentials or application package are supplied to the test runner.
+printf '{' > "$DAST_MOUNT_DIR/accounts.json"
+chmod 600 "$DAST_MOUNT_DIR/accounts.json"
+separator=""
+for role in admin student readonly; do
+    export LEARNING_ADMIN_PASSWORD
+    LEARNING_ADMIN_PASSWORD=$(openssl rand -base64 36)
+    "${compose[@]}" exec -T -e LEARNING_ADMIN_PASSWORD api \
+        uv run --no-sync python -m app create-admin \
+        --username "security_$role" --first-name Security --last-name "$role"
+    if [[ "$role" != admin ]]; then
+        "${compose[@]}" exec -T api uv run --no-sync python -m app set-role \
+            --username "security_$role" --role "$role"
+    fi
+    printf '%s"%s":{"username":"security_%s","password":"%s"}' \
+        "$separator" "$role" "$role" "$LEARNING_ADMIN_PASSWORD" >> "$DAST_MOUNT_DIR/accounts.json"
+    separator=,
+done
+unset LEARNING_ADMIN_PASSWORD
+printf '}\n' >> "$DAST_MOUNT_DIR/accounts.json"
+
+# Independent external checks run against the same ready target, with their own reports.
 status=0
+"${compose[@]}" run --rm --no-deps checks || status=1
+"${compose[@]}" run --rm --no-deps prepare
 for role in anonymous student admin; do
-    "${compose[@]}" run --rm --no-deps zap "$role" || status=1
+    scan_status=0
+    "${compose[@]}" run --rm --no-deps zap "$role" || scan_status=$?
+    printf '%s\n' "$scan_status" > "$DAST_MOUNT_DIR/reports/$role.exit"
+    if [[ "$scan_status" != 0 ]]; then status=1; fi
 done
 exit "$status"

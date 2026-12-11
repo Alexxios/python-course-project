@@ -1,15 +1,65 @@
 name: Security checks
 
 on:
-  pull_request:
-  push:
-    branches: [main, ASSIGNMENT-9]
+  workflow_call:
+    inputs:
+      changed-since:
+        type: string
+        default: ""
+    outputs:
+      zap-selected:
+        value: ${{ jobs.changes.outputs.zap }}
   workflow_dispatch:
+    inputs:
+      zap:
+        description: Run active scans against disposable local containers
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      zap: ${{ steps.scope.outputs.zap }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Select active security checks
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          MANUAL_ZAP: ${{ inputs.zap }}
+          BASE_REVISION: ${{ inputs.changed-since || github.event.before }}
+        run: |
+          if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
+            echo "zap=${MANUAL_ZAP:-true}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ -z "$BASE_REVISION" || "$BASE_REVISION" =~ ^0+$ ]]; then
+            echo 'zap=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          base=$(git merge-base HEAD "$BASE_REVISION")
+          # Include the whole API: auth dependencies and authorization live beyond /auth.
+          # Deleted/renamed files must also trigger a scan.
+          git diff --name-only --no-renames "$base" HEAD -- \
+            services/app libs infra tests/security tests/test_infra.py \
+            scripts/security-static.sh scripts/security-zap.sh scripts/dev-certificate.sh \
+            pyproject.toml uv.lock justfile .dockerignore .env.example \
+            .github/workflows/security.yml .github/workflows/checks.yml \
+            .github/workflows/pull-request.yml .github/workflows/ci.yml > security-changes.txt
+          if [[ -s security-changes.txt ]]; then
+            echo 'zap=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'zap=false' >> "$GITHUB_OUTPUT"
+          fi
+
   static:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -22,22 +72,29 @@ jobs:
           python-version: "3.14"
       - run: python -m pip install uv
       - run: bash scripts/security-static.sh
-      - run: uv run --locked ruff check services/app scripts security
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: security-static
           path: reports/security/
           if-no-files-found: error
+          retention-days: 14
   zap:
+    needs: changes
+    if: ${{ needs.changes.outputs.zap == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Validate HTTPS Compose configuration
-        run: docker compose --env-file .env.example -f infra/docker-compose.yml -f infra/docker-compose.dev.yml -f infra/docker-compose.https.yml config --quiet
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Validate supported Compose configurations
+        run: |
+          python -m pip install uv
+          uv run --locked --group dev pytest -o addopts= tests/test_infra.py
       - name: TLS smoke tests and authenticated OWASP ZAP scans
         run: bash scripts/security-zap.sh
       - uses: actions/upload-artifact@v7
@@ -48,5 +105,9 @@ jobs:
             reports/security/zap/*.html
             reports/security/zap/*.json
             reports/security/zap/*.md
+            reports/security/zap/*.exit
             reports/security/zap/containers.log
+            reports/security/zap/exit-code.txt
+            reports/security/zap/http-junit.xml
           if-no-files-found: error
+          retention-days: 14

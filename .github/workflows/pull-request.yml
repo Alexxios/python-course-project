@@ -28,12 +28,18 @@ jobs:
     permissions:
       actions: read
       contents: write
+      pull-requests: read
     with:
       pr-number: ${{ github.event.pull_request.number }}
 
   summary:
-    needs: publish
-    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    name: Publish Allure summary
+    needs: [checks, publish]
+    if: >-
+      ${{ !cancelled() && needs.checks.outputs.reports-ready == 'true' &&
+          needs.publish.result == 'success' && needs.publish.outputs.published == 'true' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -41,12 +47,14 @@ jobs:
       contents: read
       pull-requests: write
       checks: write
+      pages: read
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: check-reports
           path: incoming/
       - name: Collect Allure reports
+        id: collect
         # Exclude the custom summary.json files produced by just reports.
         run: |
           while IFS= read -r -d '' report; do
@@ -54,7 +62,18 @@ jobs:
             mkdir -p "allure-reports/$(dirname "$relative")"
             mv "$report" "allure-reports/$relative"
           done < <(find incoming -type d -name allure -prune -print0)
+          # Only use the URL resolved from this run's successful deployment.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for path in Path('allure-reports').rglob('summary.json'):
+              summary = json.loads(path.read_text())
+              summary.pop('remoteHref', None)
+              path.write_text(json.dumps(summary))
+          PY
       - name: Deploy Pages and wait for success
+        id: deploy
+        timeout-minutes: 12
         # The publisher has released the shared Pages concurrency group.
         env:
           GH_TOKEN: ${{ github.token }}
@@ -69,10 +88,49 @@ jobs:
             exit 1
           fi
           gh run watch "$run_id" --exit-status --interval 5
+      - name: Resolve deployed Pages URL
+        id: url
+        if: ${{ steps.deploy.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PAGES_BASE_URL: ${{ vars.PAGES_BASE_URL }}
+        run: |
+          base_url=${PAGES_BASE_URL:-$(gh api "repos/$GH_REPO/pages" --jq .html_url)}
+          [[ "$base_url" == https://* ]]
+          echo "href=${base_url%/}/pr-preview/pr-$PR_NUMBER/" >> "$GITHUB_OUTPUT"
       - name: Post Allure summary
+        # Leave the previous comment intact if publication or URL lookup fails.
+        if: ${{ success() && steps.url.outputs.href != '' }}
         # 0.9 renders a separate row for every report, including empty scopes.
         uses: allure-framework/allure-action@v0.9.0
         with:
           report-directory: allure-reports/
-          remote-href: https://alexxios.github.io/python-course-project/pr-preview/pr-${{ github.event.pull_request.number }}/
+          remote-href: ${{ steps.url.outputs.href }}
           github-token: ${{ github.token }}
+      - name: Prepare security tables with deployed report URLs
+        id: security-comment
+        if: ${{ !cancelled() && steps.url.outputs.href != '' }}
+        env:
+          REPORT_BASE_URL: ${{ steps.url.outputs.href }}security/
+        run: |
+          python3 - <<'PY'
+          import html
+          import os
+          import re
+          from pathlib import Path
+          from urllib.parse import urljoin
+          summary = Path('incoming/security/comment.md').read_text()
+          summary = re.sub(r'href="([^"]+)"', lambda match: 'href="' + html.escape(urljoin(os.environ['REPORT_BASE_URL'], html.unescape(match[1])), quote=True) + '"', summary)
+          Path('security-comment.md').write_text(summary)
+          PY
+      - name: Post security tables
+        if: ${{ !cancelled() && steps.security-comment.outcome == 'success' }}
+        uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
+        with:
+          header: security-reports
+          path: security-comment.md
+      - name: Record publication status
+        if: ${{ !cancelled() && steps.url.outputs.href == '' }}
+        run: echo 'Report publication failed. The existing Allure PR comment was left unchanged. See the check-reports artifact for this run.' >> "$GITHUB_STEP_SUMMARY"
