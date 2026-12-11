@@ -1,0 +1,55 @@
+[project]
+name = "db_support"
+version = "0.1.0"
+description = "Async SQLAlchemy engines, Alembic execution, and pagination."
+authors = [{ name = "Ace of Cups", email = "aglotov@ithse.ru" }]
+readme = "README.md"
+requires-python = ">=3.14"
+license = "MIT"
+# Runtime versions are managed in the workspace root pyproject.toml.
+dependencies = [
+    "aiosqlite",
+    "alembic",
+    "psycopg[binary]",
+    "sqlalchemy[asyncio]",
+]
+
+
+[build-system]
+requires = ["setuptools>=84.2.1", "wheel"]
+build-backend = "setuptools.build_meta"
+# End of build dependencies.
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Load shared workspace hooks while retaining this member's pytest configuration.
+addopts = [
+    "--confcutdir=../..",
+    "--import-mode=importlib",
+    "--cov",
+    "--cov-report=term-missing",
+    "--cov-report=html:../../reports/libs/db_support/coverage",
+    "--cov-report=xml:../../reports/libs/db_support/coverage.xml",
+    "--cov-report=json:../../reports/libs/db_support/coverage.json",
+    "--junitxml=../../reports/libs/db_support/junit.xml",
+    "--alluredir=../../reports/libs/db_support/allure-results",
+    "--clean-alluredir",
+    "--video=retain-on-failure",
+    "--output=../../reports/libs/db_support/playwright",
+]
+
+[tool.coverage.run]
+source = ["src"]
+data_file = "../../reports/libs/db_support/.coverage"
+branch = true
+relative_files = true
+
+[tool.coverage.report]
+include_namespace_packages = true
+show_missing = true

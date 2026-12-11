@@ -3,20 +3,22 @@
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import func, select
 
-from app.dependencies import DB, Admin, Limit, Offset, ResourceId, get_or_404, page, require_admin
+from api_support.database import get_or_404
+from api_support.pagination import Limit, Offset, Page
+from api_support.rate_limit import RateLimitedRoute
+from app.dependencies import DB, Admin, ResourceId, require_admin
 from app.learning import editable_course
 from app.models import Course, Lesson, Question
-from app.rate_limit import RateLimitedRoute
 from app.schemas import (
     CourseCreate,
     CourseUpdate,
     CourseView,
     LessonView,
     LessonWrite,
-    Page,
     QuestionView,
     QuestionWrite,
 )
+from db_support.pagination import page
 
 router = APIRouter(
     route_class=RateLimitedRoute,

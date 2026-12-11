@@ -2,39 +2,23 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 from redis.exceptions import RedisError
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.middleware import Middleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from api_support.application import SecureFastAPI
+from api_support.errors import conflict_handler, database_error_handler, validation_error_handler
+from api_support.rate_limit import create_limiter, rate_limit_unavailable
 from app.config import Settings
-from app.database import create_database
-from app.errors import conflict_handler, database_error_handler, validation_error_handler
-from app.middleware import SecurityHeadersMiddleware
 from app.routers.v1 import create_router
-
-
-def rate_limit_unavailable(_request, _exc):
-    return JSONResponse(
-        status_code=503,
-        content={"detail": "Request limiting service unavailable"},
-        headers={"Retry-After": "5"},
-    )
-
-
-class SecureFastAPI(FastAPI):
-    def build_middleware_stack(self):
-        # Wrap Starlette's error middleware too, so unhandled 500s have headers.
-        return SecurityHeadersMiddleware(super().build_middleware_stack())
+from db_support.engine import create_database
 
 
 @asynccontextmanager
@@ -71,17 +55,10 @@ def create_app(*, settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(RequestValidationError, validation_error_handler)
     app.add_exception_handler(IntegrityError, conflict_handler)
     app.add_exception_handler(SQLAlchemyError, database_error_handler)
-    app.state.limiter = Limiter(
-        key_func=get_remote_address,
-        key_style="endpoint",
-        default_limits=[settings.rate_limit_default],
+    app.state.limiter = create_limiter(
+        default_limit=settings.rate_limit_default,
         storage_uri=settings.rate_limit_storage_uri,
-        storage_options={"socket_connect_timeout": 2, "socket_timeout": 2}
-        if settings.rate_limit_storage_uri.startswith(("redis://", "rediss://"))
-        else {},
         enabled=settings.rate_limit_enabled,
-        headers_enabled=True,
-        config_filename=str(Path(__file__).with_name("rate-limit.env")),
     )
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
     app.add_exception_handler(RedisError, rate_limit_unavailable)

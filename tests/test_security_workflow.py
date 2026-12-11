@@ -15,6 +15,9 @@ WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/security.yml
     [
         ("services/app/src/app/routers/v1/auth.py", False, "true"),
         ("services/app/src/app/security.py", True, "true"),
+        ("libs/api_support/src/api_support/middleware.py", False, "true"),
+        ("libs/db_support/src/db_support/engine.py", False, "true"),
+        ("libs/api_support/src/api_support/rate-limit.env", True, "true"),
         ("infra/nginx/default.conf.template", False, "true"),
         ("infra/docker-compose.https.yml", True, "true"),
         ("tests/security/http/test_auth.py", False, "true"),

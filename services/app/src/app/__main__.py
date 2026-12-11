@@ -12,10 +12,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from app.config import Settings
-from app.database import create_database, upgrade_database
+from app.database import upgrade_database
 from app.models import AuthSession, User
 from app.schemas import Register
 from app.security import PASSWORD_HASH
+from db_support.engine import create_database
 
 
 async def run_command(args: argparse.Namespace) -> None:

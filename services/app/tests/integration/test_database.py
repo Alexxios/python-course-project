@@ -68,8 +68,9 @@ async def test_schema_changes_are_transactional(application):
 async def test_sqlite_upgrade_preserves_existing_users_sessions_and_course_links(tmp_path):
     from alembic import command
 
-    from app.database import create_database, migration_config, upgrade_database
+    from app.database import migration_config, upgrade_database
     from app.models import AuthSession, Course
+    from db_support.engine import create_database
 
     engine = create_database(f"sqlite+aiosqlite:///{tmp_path / 'upgrade.sqlite3'}")
     try:

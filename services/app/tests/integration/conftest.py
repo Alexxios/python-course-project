@@ -10,8 +10,9 @@ from sqlalchemy.schema import CreateSchema, DropSchema
 from testcontainers.community.postgres import PostgresContainer
 
 from app.config import Settings
-from app.database import create_database, upgrade_database
+from app.database import upgrade_database
 from app.main import create_app
+from db_support.engine import create_database
 
 
 @pytest.fixture
