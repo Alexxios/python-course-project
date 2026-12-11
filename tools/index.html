@@ -517,7 +517,7 @@
 <h1 id="development-tools">Development tools</h1>
 <p>Run <code>just bootstrap</code> to install the shared <code>dev</code> and <code>docs</code> dependency groups
 from the workspace's <code>pyproject.toml</code>. The testing tools are available in each
-member's isolated test environment and in the integration environment.</p>
+member's isolated test environment and in the <code>monorepo</code> environment.</p>
 <h2 id="testing">Testing</h2>
 <table>
 <thead>
@@ -564,9 +564,9 @@ member's isolated test environment and in the integration environment.</p>
 integration tests in <code>services/app/tests/integration/</code>. Mock or patch external
 dependencies in unit tests. Both suites mirror directories under <code>src/app/</code>;
 tests for one source file are named <code>test_&lt;filename&gt;.py</code>. Workspace-level
-integration tests belong in the root <code>tests/</code> directory. Run them with:</p>
+tests belong in the root <code>tests/</code> directory and run in the <code>monorepo</code> scope:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>services/app
-just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>integration
+just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>monorepo
 just<span class="w"> </span><span class="nb">test</span>
 </code></pre></div>
 <p>From <code>services/app/</code>, use <code>uv run --package app pytest tests/unit</code> or

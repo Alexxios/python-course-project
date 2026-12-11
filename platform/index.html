@@ -1038,8 +1038,8 @@ CI uses the same fixtures; no separately configured database service is needed.
 Unit tests do not require Docker, and the development Compose stack does not
 need to be running for integration tests.
 Coverage, JUnit, and Allure output for both suites go under <code>reports/services/app/</code>.
-The separate root <code>tests/</code> scope remains available for workspace-level integration
-tests and reports under <code>reports/integration/</code>.</p>
+The separate <code>monorepo</code> scope runs workspace-level tests from the root <code>tests/</code>
+directory and reports under <code>reports/monorepo/</code>.</p>
 <h2 id="async-operations">Async operations</h2>
 <p>The API uses SQLAlchemy <code>AsyncEngine</code> and per-request <code>AsyncSession</code> transactions.
 SQLite runs through <code>aiosqlite</code>; PostgreSQL uses psycopg async connections.

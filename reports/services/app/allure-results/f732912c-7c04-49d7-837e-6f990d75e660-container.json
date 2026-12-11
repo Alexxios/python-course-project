@@ -1,1 +1,0 @@
-{"uuid": "cdb33db1-e331-45c2-afc2-601e694c7fbd", "children": ["082fc610-ce02-4f4e-aa21-bb910efb4263"], "befores": [{"name": "account_factory", "status": "passed", "start": 1796997147036, "stop": 1796997147036}], "afters": [{"name": "account_factory::<lambda>", "start": 1796997147175}], "start": 1796997147035, "stop": 1796997147175}

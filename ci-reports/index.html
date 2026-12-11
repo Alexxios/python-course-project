@@ -646,9 +646,12 @@
 
 <h1 id="ci-and-github-pages-reports">CI and GitHub Pages reports</h1>
 <h2 id="checks">Checks</h2>
+<p><code>ci.yml</code> automatically starts only for pushes to <code>main</code>, using a trigger-level
+branch filter. Feature-branch pushes do not create skipped default-branch runs;
+pull requests run <code>pull-request.yml</code>. Manual default-branch runs remain available.</p>
 <p><code>checks.yml</code> is shared by default-branch and pull-request workflows. It discovers
 <code>services/*/pyproject.toml</code> and <code>libs/*/pyproject.toml</code> for a dynamic job matrix,
-including an independent <code>integration</code> job even when there are no members.
+including an independent <code>monorepo</code> job even when there are no members.
 <code>fail-fast: false</code> lets healthy members finish when another fails collection.
 A separate tooling job checks the generated README, runs <code>just check-infra</code> and
 builds documentation. Static security runs through the reusable <code>security.yml</code>. ZAP additionally runs
@@ -668,7 +671,7 @@ For runtime relationships that cannot be inferred from imports, add an explicit
 dependency such as <code>libs/common:member</code> to the consumer's <code>python_sources</code> target
 in its <code>BUILD</code> file. Manifest declarations alone do not create Pants graph edges.</p>
 <p>PR discovery runs <code>pants --changed-since=&lt;merge-base&gt; --changed-dependents=transitive list</code>
-and converts its target addresses into unique member paths with <code>jq</code>. Integration
+and converts its target addresses into unique member paths with <code>jq</code>. The <code>monorepo</code> scope
 always runs. Member metadata/assets are dependencies of that member's Python
 targets; shared configuration, lockfiles, and tooling are dependencies of all
 members. Deletions and renames run the full matrix because a removed import may
@@ -687,7 +690,7 @@ scopes only; unselected members have unavailable results in the combined artifac
 <p>The same Just commands run locally and in CI:</p>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>check<span class="w"> </span>services/api
 just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>libs/common
-just<span class="w"> </span>lint<span class="w"> </span>integration
+just<span class="w"> </span>lint<span class="w"> </span>monorepo
 just<span class="w"> </span>check
 just<span class="w"> </span>reports
 just<span class="w"> </span>check-infra
@@ -698,10 +701,10 @@ workspace/runtime dependencies and shared dev tools into <code>.venvs/&lt;group&
 and measures only its own <code>src/</code>. The shared uv lockfile still resolves the whole
 workspace. Separate environments expose imports of unrelated workspace packages;
 they do not prevent access to transitive or tooling dependencies.</p>
-<p>Integration tests use a separate environment with all members installed. Their
-coverage does not contribute to member badges. Empty integration suites are
-allowed; empty member suites fail. Root scripts and integration tests are linted
-under the integration scope, along with the shared root <code>conftest.py</code>. Members
+<p>The <code>monorepo</code> tests use a separate environment with all members installed. Their
+coverage does not contribute to member badges. Empty <code>monorepo</code> suites are
+allowed; empty member suites fail. Root scripts and workspace-level tests are linted
+under the <code>monorepo</code> scope, along with the shared root <code>conftest.py</code>. Members
 run their own lint and formatting checks.</p>
 <p>Native Ruff, pytest, coverage, and Allure outputs go directly to each scope's
 report directory. <code>build_reports.py</code> only summarizes those outputs; it neither
@@ -806,12 +809,13 @@ If those seed artifacts have expired after 14 days, rerun default-branch CI befo
 the first preview; the publisher fails instead of creating a preview-only root site.</p>
 <p>Keep Pages configured with <strong>GitHub Actions</strong> as its source. <code>pages.yml</code> runs
 on the default branch, preserving the existing main-only <code>github-pages</code>
-environment policy. Default-branch CI triggers it through <code>workflow_run</code>; PRs
+environment policy. Default-branch CI triggers it through <code>workflow_run</code>, filtered
+to runs on <code>main</code>; PRs
 dispatch it explicitly before posting their summary, and manual runs remain
 available. The workflow must exist on the default branch before either trigger
 can be used. The downloadable <code>check-reports</code> artifact remains available as well.</p>
 <h2 id="browser-failure-videos">Browser failure videos</h2>
-<p>Integration, service, and library pytest configurations enable
+<p>Monorepo, service, and library pytest configurations enable
 <code>--video=retain-on-failure</code>. Tests using pytest-playwright's managed browser
 fixtures record videos; passing-test recordings are discarded. Install the
 browser before running UI tests, for example
@@ -874,7 +878,7 @@ endpoints in existing member READMEs, <code>templates/service/*/README.md</code>
     │   ├── lint.exit, format.exit, test.exit
     │   └── summary.json
     ├── libs/&lt;name&gt;/                   Same layout for each library
-    └── integration/                   Separate integration results
+    └── monorepo/                      Separate workspace-level results
 </code></pre></div>
 <p>Pages deployment uses an Actions artifact built from the <code>gh-pages</code> branch.
 The deployment action manages branch updates and preserves <code>/pr-preview/</code> when
