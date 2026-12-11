@@ -440,6 +440,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#retention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retention
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#required-repository-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Required repository settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#browser-failure-videos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -540,6 +562,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#retention" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retention
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#required-repository-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Required repository settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#browser-failure-videos" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -606,7 +650,16 @@
 <code>services/*/pyproject.toml</code> and <code>libs/*/pyproject.toml</code> for a dynamic job matrix,
 including an independent <code>integration</code> job even when there are no members.
 <code>fail-fast: false</code> lets healthy members finish when another fails collection.
-A separate tooling job checks the generated README and builds documentation.</p>
+A separate tooling job checks the generated README, runs <code>just check-infra</code> and
+builds documentation. Static security runs through the reusable <code>security.yml</code>. ZAP additionally runs
+for API/auth, nginx/Compose and other security-relevant changes (see
+<a href="../security/#static-analysis-and-dynamic-tests">Security checks</a>).
+The reporting job also waits for security and collects its artifacts, including
+when scans fail. It publishes the native static-analysis and ZAP HTML reports
+through the <a href="../security/#static-analysis-and-dynamic-tests">security report index</a>.
+The final <strong>Repository checks</strong> job requires discovery, tooling, all selected
+members, applicable security checks and report generation to succeed. Failed, skipped or
+cancelled dependencies fail this gate. Publication is independent of this gate.</p>
 <p>Pants owns the dependency graph and CI target selection. Each member scaffold
 includes a <code>BUILD</code> file covering its Python sources, tests, and other files.
 Pants infers first-party dependencies from Python imports. uv continues to own
@@ -637,6 +690,8 @@ just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>
 just<span class="w"> </span>lint<span class="w"> </span>integration
 just<span class="w"> </span>check
 just<span class="w"> </span>reports
+just<span class="w"> </span>check-infra
+just<span class="w"> </span>security-static
 </code></pre></div>
 <p>Each member's pytest invocation runs from its directory, installs its declared
 workspace/runtime dependencies and shared dev tools into <code>.venvs/&lt;group&gt;/&lt;name&gt;</code>,
@@ -667,15 +722,78 @@ Each PR update replaces that PR's preview; main-site updates preserve previews.<
 default branch and waits for that specific deployment run to succeed. Only then
 does the official
 <a href="https://github.com/allure-framework/allure-action">allure-framework/allure-action</a>
-post or update the summary with links to the hosted PR reports. Failed, cancelled,
-or timed-out deployments do not post or update the summary. Runs for the same PR
+post or update the summary <strong>with links</strong> to the hosted PR reports. If deployment
+fails, times out, or the Pages URL cannot be resolved, the summary job fails and
+leaves the previous PR comment unchanged. It never replaces existing report
+links with an empty column. The job summary points to the retained <code>check-reports</code>
+artifact for the failed run; rerun the summary job to retry publication and update
+the comment. If updating <code>gh-pages</code> fails, the publisher fails and the summary job
+does not run. The URL comes from the
+Pages API, or the optional repository variable <code>PAGES_BASE_URL</code> for an explicitly
+configured public URL. A configured URL never bypasses the successful-deploy check.
+Embedded report URLs are removed from the summary input so failed deployments
+cannot fall back to an old link.
+Runs for the same PR
 are serialized so another run cannot replace its preview before the summary is
 posted. The wait runs after the publisher releases the shared Pages concurrency
 group, allowing the deployment to start. The action
 reads only Allure report folders, excluding the custom <code>summary.json</code> files from
 <code>just reports</code>. It is pinned to <code>v0.9.0</code>, whose native table has one row per report,
 including empty matrix members. Dependabot excludes <code>0.10+</code> because those releases
-switch to an aggregate table. There is no custom comment renderer.</p>
+switch to an aggregate table. The <code>summary</code> job only prepares the inputs and invokes this action once; it
+does not post a second test summary. A separate sticky security comment contains
+sections with each scanner/scan identity's status, findings by severity and direct
+HTML links. It does not repeat Allure statistics.
+Both sections share one HTML table so corresponding columns have identical widths
+in GitHub comments. The reporting job prepares this comment from the native reports; the summary
+job resolves its relative links against the successfully deployed Pages URL.
+Both comments are updated only after successful Pages deployment.
+<code>build_reports.py</code> produces Pages indexes and
+badge data. Allure's renderer owns the test summary; the security tables use
+<code>templates/reports/security-comment.md.jinja</code> and the existing sticky-comment action.
+Rechecked on 2026-12-04: <a href="https://github.com/allure-framework/allure-action/blob/v0.10.3/src/index.ts">v0.10.3</a>
+still delegates to <code>renderReportSummaryMarkdown</code>; the
+<a href="https://github.com/allure-framework/allure3/blob/main/packages/ci/src/reportMarkdown.ts">shared renderer</a>
+produces total/environment rows rather than a row for each ordinary report.
+Keep the pin and Dependabot exclusion until an upstream option preserves all
+scope rows, including empty scopes; review the pin and its dependencies periodically.</p>
+<p>The report generator itself is pinned separately to <strong>Allure 3.33.0</strong>, with an npm
+lockfile and <code>npm ci --prefix .github</code>. Use Node 24 (as CI does); Node 22.18+ and
+26+ are also supported by its dependency tree. This upgrade fixes the old
+DOMPurify dependency while preserving the native 0.9 PR table, single-file reports
+and JSONL history. See the <a href="https://github.com/allure-framework/allure3/releases/tag/v3.33.0">upstream release notes</a>.
+Compatibility was checked with real results, restored history, an empty scope and
+a failed-test scope, including summaries without a hosted URL.</p>
+<p>The 2026-12-04 npm audit still reports moderate advisories in transitive <code>glob</code>
+and <code>minimatch</code>. Their fixes require versions outside the generator's declared
+dependency ranges; no untested major overrides are installed. Track upstream
+updates through Dependabot and rerun <code>npm audit --prefix .github</code>. This is a
+remaining reporting-tool dependency limitation, separate from the application
+source scans and the ZAP results.</p>
+<h2 id="retention">Retention</h2>
+<p>Actions artifacts are retained for 14 days. Each PR update replaces that PR's
+preview tree. Closed previews remain on Pages; automated preview cleanup is outside
+the current scope. Publication checks that a PR is still open before updating its
+preview. Main-site updates preserve previews.</p>
+<p>Each scope's Allure JSONL history retains at most 100 runs, including the current
+run, and remains subject to GitHub cache eviction. It is restored
+from the PR's base branch and saved only by the actual default branch.</p>
+<h2 id="required-repository-settings">Required repository settings</h2>
+<p>After merging these workflows, configure branch protection/rulesets to require
+the <strong>Repository checks</strong> job (select its emitted check name in GitHub). Do not
+require the changing matrix names or the conditional ZAP job. Enable GitHub Actions
+as the Pages source, keep the <code>github-pages</code> environment restricted to the default
+branch, and allow Actions to write PR comments/checks and publish <code>gh-pages</code>.
+The repository/organization policy must permit the scoped workflow permissions.
+<code>pages.yml</code> must first exist on the default branch.</p>
+<p>These are operator configuration steps, not settings applied by editing this
+repository. Fork/Dependabot PRs intentionally retain artifacts without comments
+or publication. No PAT is needed. If using a custom public URL, set
+<code>PAGES_BASE_URL</code>; ordinary project/user Pages and configured custom domains use
+the API value automatically. README badges remain explicitly bound below.</p>
+<p>The workflows preserve <code>queue: max</code> to avoid discarding pending publications.
+GitHub supports it since <a href="https://github.blog/changelog/2026-05-07-github-actions-concurrency-groups-now-allow-larger-queues/">May 2026</a>;
+older actionlint versions need a narrow ignore for the unsupported <code>queue</code> key.</p>
 <p>PR reports restore the latest available base-branch Allure history to identify
 new tests. They never save PR history into the base-branch cache. Without any
 baseline, Allure treats the run as the first run and marks its tests new.</p>
@@ -683,7 +801,9 @@ baseline, Allure treats the run as the first run and marks its tests new.</p>
 tokens are read-only. The publisher can update <code>gh-pages</code>; the summary job can
 dispatch the deployment and write PR comments and checks. Test jobs remain
 read-only. The first PR preview seeds <code>gh-pages</code> from a successful default-branch
-run's documentation and report artifacts, preserving the existing website.</p>
+run's documentation and report artifacts, preserving the existing website.
+If those seed artifacts have expired after 14 days, rerun default-branch CI before
+the first preview; the publisher fails instead of creating a preview-only root site.</p>
 <p>Keep Pages configured with <strong>GitHub Actions</strong> as its source. <code>pages.yml</code> runs
 on the default branch, preserving the existing main-only <code>github-pages</code>
 environment policy. Default-branch CI triggers it through <code>workflow_run</code>; PRs
@@ -735,6 +855,11 @@ endpoints in existing member READMEs, <code>templates/service/*/README.md</code>
 ├── ci-reports/                        This guide
 └── reports/
     ├── index.html                     Links and status for every scope
+    ├── security/
+    │   ├── index.html                 Scanner/pipeline statuses and report links
+    │   ├── static.html                Bandit + Semgrep, rendered by SARIF Tools
+    │   ├── {bandit,semgrep}.sarif      Native static-analysis results
+    │   └── zap/                       Native HTML/Markdown scans and HTTP JUnit
     ├── services/&lt;name&gt;/
     │   ├── index.html                 Only this service's check results
     │   ├── badges/{lint,tests,coverage}.json

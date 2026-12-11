@@ -582,8 +582,10 @@ that check validation failures.</p>
 <p>The application already includes Hypothesis and Schemathesis fuzz tests in its
 normal member suite. See <a href="../platform/#tests">Learning platform tests</a> for the generated
 properties, temporary-database isolation, larger test budgets, and seed-based
-reproduction commands. <code>HYPOTHESIS_PROFILE=fuzz just test services/app</code> runs the
-service tests with up to 1,000 examples per property.</p>
+reproduction commands. <code>just test-fuzz</code> runs the
+service tests with up to 1,000 examples per property.
+The normal local and CI <code>app</code> profile uses up to 30 examples. <code>just check</code> also
+validates infrastructure with <code>just check-infra</code> and runs <code>just security-static</code>.</p>
 <p>To fuzz the running local API at <code>/api/v1/openapi.json</code>:</p>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>dev<span class="w"> </span>schemathesis<span class="w"> </span>run<span class="w"> </span>http://127.0.0.1:8000/api/v1/openapi.json
 </code></pre></div>

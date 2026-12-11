@@ -981,11 +981,10 @@ keys are enabled in SQLite as well as PostgreSQL. Writes use request-scoped
 transactions that commit before a response is sent or roll back on failure.</p>
 <p>Migrations are packaged with the service and run with <code>python -m app init-db</code>.
 The API never automatically creates or upgrades a schema. See the
-<a href="../quickstart/#docker-compose">quickstart</a> for the Compose stack in <code>infra/</code>. In Kubernetes,
-provide the <code>learning-platform</code> Secret with <code>database-url</code> and <code>rate-limit-storage-uri</code> keys and run the
-<code>services/app/k8s/migration-job.yaml</code> job with the same release image before
-rolling out the deployment. Set the job image as well as the Kustomize image;
-the standalone job is not part of the deployment's Kustomization.</p>
+<a href="../quickstart/#docker-compose">quickstart</a> for the supported Compose deployment in
+<code>infra/</code>. The <code>migrate</code> service must finish successfully before the API starts.
+Kubernetes manifests are retained as examples; cluster release automation is outside
+this assignment's scope.</p>
 <p>Readiness requires database access and an initialized user table. Liveness stays
 independent of the database. Application errors use 401 for invalid credentials,
 403 for permissions/prerequisites, 404 for missing or private resources, 409 for
@@ -994,7 +993,7 @@ exposing SQL, credentials, or connection paths.</p>
 <h2 id="tests">Tests</h2>
 <div class="highlight"><pre><span></span><code>just<span class="w"> </span>check
 just<span class="w"> </span>check<span class="w"> </span>services/app
-<span class="nv">HYPOTHESIS_PROFILE</span><span class="o">=</span>fuzz<span class="w"> </span>just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>services/app
+just<span class="w"> </span>test-fuzz
 </code></pre></div>
 <p>Tests cover every endpoint, authentication and role boundaries, refresh replay
 and expiry, password change revocation, CRUD, frozen enrolled courses, sequential
@@ -1004,6 +1003,15 @@ properties; Schemathesis generates catalog requests. Reproduce a reported seed
 by running the relevant module from <code>services/app/</code>:</p>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--package<span class="w"> </span>app<span class="w"> </span>pytest<span class="w"> </span>tests/integration/routers/v1/test_learning.py<span class="w"> </span>-m<span class="w"> </span>fuzz<span class="w"> </span>--hypothesis-seed<span class="o">=</span>&lt;seed&gt;
 </code></pre></div>
+<p>Normal local and CI runs use the existing <code>app</code> profile: up to 30 examples per
+property, no timing deadline, and a reproduction blob on failure. <code>just test-fuzz</code>
+selects the existing <code>fuzz</code> profile with up to 1000 examples; it runs the same suite
+and report pipeline and can take considerably longer. Hypothesis may finish early
+for finite strategies. There is no duplicate CI-only profile. CI explicitly sets
+<code>HYPOTHESIS_PROFILE=app</code>; local overrides remain available. For property tests only,
+use <code>HYPOTHESIS_PROFILE=fuzz PYTEST_ADDOPTS='-m fuzz' just test services/app</code>.
+The local <code>.hypothesis/</code> example database is retained between runs and is not
+committed; CI currently starts without a shared Hypothesis cache.</p>
 <p>Unit tests under <code>services/app/tests/unit/</code> cover package metadata and pure
 grading logic, with mocks or patches for external dependencies. Integration
 tests under <code>services/app/tests/integration/</code> cover API, OpenAI provider,
