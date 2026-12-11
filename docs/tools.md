@@ -2,7 +2,7 @@
 
 Run `just bootstrap` to install the shared `dev` and `docs` dependency groups
 from the workspace's `pyproject.toml`. The testing tools are available in each
-member's isolated test environment and in the integration environment.
+member's isolated test environment and in the `monorepo` environment.
 
 ## Testing
 
@@ -19,11 +19,11 @@ The app keeps isolated unit tests in `services/app/tests/unit/` and PostgreSQL
 integration tests in `services/app/tests/integration/`. Mock or patch external
 dependencies in unit tests. Both suites mirror directories under `src/app/`;
 tests for one source file are named `test_<filename>.py`. Workspace-level
-integration tests belong in the root `tests/` directory. Run them with:
+tests belong in the root `tests/` directory and run in the `monorepo` scope:
 
 ```bash
 just test services/app
-just test integration
+just test monorepo
 just test
 ```
 
