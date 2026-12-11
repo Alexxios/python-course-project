@@ -9,10 +9,11 @@ from pydantic import Field, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api_support.schemas import Schema
 from app.config import Settings
 from app.learning import completed_ids, enrollment_for, questions_for
 from app.models import Attempt, Lesson, PracticeQuiz
-from app.schemas import PracticeQuestion, PracticeView, Schema, Text
+from app.schemas import PracticeQuestion, PracticeView, Text
 
 
 class GeneratedQuestion(Schema):

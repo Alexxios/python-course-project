@@ -19,6 +19,11 @@ Solutions for regular course assignments are in separate branches.
 ## Development
 
 This project contains one FastAPI service, `app`, in `services/app/`.
+It uses two workspace libraries: [`db_support`](libs/db_support/) for async
+database engines, migration execution and SQL pagination, and
+[`api_support`](libs/api_support/) for HTTP security, rate limits, errors and
+shared API contracts. Libraries do not import the application; models, migration
+revisions, authentication and learning rules belong to `app`.
 Follow the [Developer quickstart](docs/quickstart.md) for setup, local
 infrastructure, a working FastAPI example, and the daily development workflow.
 
@@ -67,6 +72,8 @@ with `RateLimitedRoute` and register business routes in the protected router in
 `routers/v1/__init__.py`. Both app test suites mirror the
 directories in `src/app/`, naming tests for a source file `test_<filename>.py`.
 Shared setup lives in the nearest `conftest.py`.
+Import shared components directly from `api_support` and `db_support` so package
+dependencies remain visible to Pants.
 
 Use `just new-service <name>` or `just new-lib <name>`, optionally followed by a
 description: `just new-lib common "Shared utilities"`.
@@ -128,6 +135,24 @@ inferred from imports explicitly in `BUILD`; no graph regeneration is needed.
 With the [Pants launcher](https://www.pantsbuild.org/stable/docs/getting-started/installing-pants)
 installed, use `pants dependencies --transitive services/app:member` to inspect
 relationships.
+
+For `app`, this graph includes both libraries and their package files. Each
+member's Python targets depend on its `:files` target, so changes to a library's
+manifest or packaged configuration also select dependent services. After changing
+package boundaries, check both directions:
+
+```bash
+pants dependencies --transitive services/app:member
+pants dependents --transitive libs/db_support/src/db_support/engine.py
+pants dependents --transitive libs/api_support/src/api_support/rate_limit.py
+pants dependents --transitive libs/api_support/src/api_support/rate-limit.env
+```
+
+The first command must include both libraries; each remaining command must include
+`services/app:member`. The libraries' dependency graphs must not include `services/app`.
+Declare workspace dependencies in the consuming member's `pyproject.toml` with
+`[tool.uv.sources]` entries using `workspace = true`; uv installation and Pants
+import inference serve different purposes and both need to describe the dependency.
 
 Pull requests retain report artifacts. The default branch publishes documentation,
 member coverage, Allure reports/history, and Shields endpoints to GitHub Pages.

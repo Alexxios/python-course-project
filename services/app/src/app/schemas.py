@@ -4,8 +4,6 @@ from typing import Annotated, Literal, Self
 
 from pydantic import (
     AfterValidator,
-    BaseModel,
-    ConfigDict,
     Field,
     HttpUrl,
     SecretStr,
@@ -13,24 +11,8 @@ from pydantic import (
     model_validator,
 )
 
-
-def safe_text(value: str) -> str:
-    try:
-        value.encode("utf-8")
-    except UnicodeEncodeError as exc:
-        raise ValueError("Use valid Unicode text") from exc
-    if "\x00" in value:
-        raise ValueError("NUL characters are not allowed")
-    return value
-
-
-def utf8_secret(value: SecretStr) -> SecretStr:
-    try:
-        value.get_secret_value().encode("utf-8")
-    except UnicodeEncodeError as exc:
-        raise ValueError("Use valid Unicode text") from exc
-    return value
-
+from api_support.schemas import Schema
+from api_support.validation import safe_text, utf8_secret
 
 Text = Annotated[
     str,
@@ -57,10 +39,6 @@ PositiveInt = Annotated[int, Field(strict=True, ge=1, le=2147483647)]
 Search = Annotated[
     str, StringConstraints(strip_whitespace=True, max_length=200), AfterValidator(safe_text)
 ]
-
-
-class Schema(BaseModel):
-    model_config = ConfigDict(extra="forbid", from_attributes=True)
 
 
 class Register(Schema):
@@ -229,10 +207,3 @@ class PracticeView(Schema):
     created_at: int
     submitted_at: int | None
     score: float | None
-
-
-class Page[T](Schema):
-    items: list[T]
-    total: int
-    limit: int
-    offset: int

@@ -8,11 +8,11 @@ requires-python = ">=3.14"
 license = "MIT"
 # Runtime versions are managed in the workspace root pyproject.toml.
 dependencies = [
-    "aiosqlite",
+    "api-support",
+    "db-support",
     "alembic",
     "fastapi",
     "httpx",
-    "psycopg[binary]",
     "pydantic",
     "pydantic-settings",
     "pwdlib[argon2]",
@@ -20,8 +20,13 @@ dependencies = [
     "uvicorn",
     "slowapi",
     "redis",
+    "starlette",
 ]
 
+
+[tool.uv.sources]
+api-support = { workspace = true }
+db-support = { workspace = true }
 
 [build-system]
 requires = ["setuptools>=84.2.1", "wheel"]
@@ -32,7 +37,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"*" = ["py.typed", "rate-limit.env"]
+"*" = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit", "tests/integration"]

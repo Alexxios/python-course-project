@@ -1,12 +1,15 @@
 """Security headers for normal responses and errors, without buffering bodies."""
 
+from collections.abc import Collection
+
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 
 class SecurityHeadersMiddleware:
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, *, docs_paths: Collection[str] = ()) -> None:
         self.app = app
+        self.docs_paths = frozenset(docs_paths)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -24,11 +27,7 @@ class SecurityHeadersMiddleware:
                 headers["Pragma"] = "no-cache"
                 policy = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
                 # Explicitly enabled developer docs need their bundled inline bootstrap and CDN assets.
-                if scope["path"] in {
-                    "/api/v1/docs",
-                    "/api/v1/redoc",
-                    "/api/v1/docs/oauth2-redirect",
-                }:
+                if scope["path"] in self.docs_paths:
                     policy = (
                         "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; "
                         "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "

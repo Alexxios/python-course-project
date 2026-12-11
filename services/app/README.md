@@ -50,7 +50,7 @@ src/app/
 ├── main.py             # Application assembly, /api/v1 router, and lifecycle
 ├── __main__.py         # Migration and administrator CLI
 ├── config.py           # Environment settings
-├── database.py         # Engines and migrations
+├── database.py         # Application migration configuration
 ├── models.py           # SQLAlchemy entities
 ├── schemas.py          # Validated API contracts
 ├── dependencies.py     # Transactions, authentication, and authorization
@@ -67,6 +67,19 @@ src/app/
         ├── learning.py
         └── practice.py
 ```
+
+Shared components are installed from two workspace libraries:
+
+- [`db_support`](../../libs/db_support/): async engines, execution of supplied
+  Alembic migrations, and SQL pagination.
+- [`api_support`](../../libs/api_support/): `SecureFastAPI`, security headers,
+  rate limits, safe errors, database-to-HTTP lookup, pagination contracts and
+  Unicode validators.
+
+Import these components directly from their library modules. `app` owns its
+models, migration scripts, settings, per-request transactions and authorization.
+The libraries have no dependency on `app`. Both are declared as uv workspace
+dependencies; Pants infers their source dependencies from these imports.
 
 `tests/unit/` contains isolated unit tests, using mocks or patches for external
 dependencies. `tests/integration/` exercises API, OpenAI, database, migration,

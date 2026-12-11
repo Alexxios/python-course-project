@@ -3,7 +3,10 @@
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import select
 
-from app.dependencies import DB, CurrentUser, FilterId, Limit, Offset, ResourceId, get_or_404, page
+from api_support.database import get_or_404
+from api_support.pagination import Limit, Offset, Page
+from api_support.rate_limit import RateLimitedRoute
+from app.dependencies import DB, CurrentUser, FilterId, ResourceId
 from app.learning import (
     accessible_lesson,
     completed_ids,
@@ -15,20 +18,19 @@ from app.learning import (
     questions_for,
 )
 from app.models import Attempt, Course, Enrollment
-from app.rate_limit import RateLimitedRoute
 from app.schemas import (
     AttemptView,
     CourseView,
     LessonContent,
     LessonOutline,
     LessonView,
-    Page,
     Progress,
     Search,
     StudentQuestion,
     Submission,
     UserView,
 )
+from db_support.pagination import page
 
 router = APIRouter(route_class=RateLimitedRoute, tags=["learning"])
 
