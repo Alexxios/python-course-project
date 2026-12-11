@@ -4,7 +4,7 @@
 
 `checks.yml` is shared by default-branch and pull-request workflows. It discovers
 `services/*/pyproject.toml` and `libs/*/pyproject.toml` for a dynamic job matrix,
-including an independent `integration` job even when there are no members.
+including an independent `monorepo` job even when there are no members.
 `fail-fast: false` lets healthy members finish when another fails collection.
 A separate tooling job checks the generated README, runs `just check-infra` and
 builds documentation. Static security runs through the reusable `security.yml`. ZAP additionally runs
@@ -26,7 +26,7 @@ dependency such as `libs/common:member` to the consumer's `python_sources` targe
 in its `BUILD` file. Manifest declarations alone do not create Pants graph edges.
 
 PR discovery runs `pants --changed-since=<merge-base> --changed-dependents=transitive list`
-and converts its target addresses into unique member paths with `jq`. Integration
+and converts its target addresses into unique member paths with `jq`. The `monorepo` scope
 always runs. Member metadata/assets are dependencies of that member's Python
 targets; shared configuration, lockfiles, and tooling are dependencies of all
 members. Deletions and renames run the full matrix because a removed import may
@@ -52,7 +52,7 @@ The same Just commands run locally and in CI:
 ```bash
 just check services/api
 just test libs/common
-just lint integration
+just lint monorepo
 just check
 just reports
 just check-infra
@@ -65,10 +65,10 @@ and measures only its own `src/`. The shared uv lockfile still resolves the whol
 workspace. Separate environments expose imports of unrelated workspace packages;
 they do not prevent access to transitive or tooling dependencies.
 
-Integration tests use a separate environment with all members installed. Their
-coverage does not contribute to member badges. Empty integration suites are
-allowed; empty member suites fail. Root scripts and integration tests are linted
-under the integration scope, along with the shared root `conftest.py`. Members
+The `monorepo` tests use a separate environment with all members installed. Their
+coverage does not contribute to member badges. Empty `monorepo` suites are
+allowed; empty member suites fail. Root scripts and workspace-level tests are linted
+under the `monorepo` scope, along with the shared root `conftest.py`. Members
 run their own lint and formatting checks.
 
 Native Ruff, pytest, coverage, and Allure outputs go directly to each scope's
@@ -196,7 +196,7 @@ can be used. The downloadable `check-reports` artifact remains available as well
 
 ## Browser failure videos
 
-Integration, service, and library pytest configurations enable
+Monorepo, service, and library pytest configurations enable
 `--video=retain-on-failure`. Tests using pytest-playwright's managed browser
 fixtures record videos; passing-test recordings are discarded. Install the
 browser before running UI tests, for example
@@ -270,7 +270,7 @@ endpoints in existing member READMEs, `templates/service/*/README.md`,
     │   ├── lint.exit, format.exit, test.exit
     │   └── summary.json
     ├── libs/<name>/                   Same layout for each library
-    └── integration/                   Separate integration results
+    └── monorepo/                      Separate workspace-level results
 ```
 
 Pages deployment uses an Actions artifact built from the `gh-pages` branch.

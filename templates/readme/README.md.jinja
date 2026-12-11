@@ -82,15 +82,15 @@ Member READMEs contain direct Markdown links and remain yours to edit.
 
 `just bootstrap` installs shared dev/docs tools and creates `.env` from
 `.env.example` if missing. `just test`, `just lint`, and `just check` run each
-member independently, then the integration scope. Append a scope to select it,
-such as `just test services/app` or `just check integration`. Each test scope has
+member independently, then the `monorepo` scope. Append a scope to select it,
+such as `just test services/app` or `just check monorepo`. Each test scope has
 its own environment under `.venvs/` and output under `reports/`. Checks continue across
-members and return failure if any member fails. An empty integration suite is
+members and return failure if any member fails. An empty `monorepo` suite is
 allowed; a member without tests fails its test check.
 
 Each member's pytest configuration discovers its own tests and measures its
 `src/`. The app discovers both `tests/unit/` and `tests/integration/`. Root pytest
-configuration covers workspace-level integration tests only. These
+configuration covers workspace-level tests in the `monorepo` scope. These
 files stay editable; creating a member does not regenerate them.
 
 Manage runtime versions in the root `pyproject.toml`, where Dependabot maintains
@@ -98,7 +98,7 @@ them. Run `uv add <dependency>` from the repository root, then list the dependen
 name and required extras without a version bound in each member that uses it.
 Members retain these declarations so isolated tests and container builds install
 their runtime requirements. The shared `uv.lock` resolves versions across the
-whole workspace. Shared tooling uses root dependency groups, and the integration
+whole workspace. Shared tooling uses root dependency groups, and the `monorepo`
 environment installs all members. Commit manifest changes and `uv.lock` together.
 `just format`, `just docs`, `just serve`, and `just reports` are also available.
 See [Development tools](docs/tools.md) for the testing tools, their purposes,
@@ -112,7 +112,7 @@ pytest-playwright is included in the shared `dev` group. Before running UI tests
 install a browser with `uv run --group dev python -m playwright install chromium`
 and start the application under test. Linux CI also needs browser OS dependencies
 (`playwright install --with-deps chromium`). Run tests in the selected scope
-with `just test integration`, `just test services/<name>`, or `just test libs/<name>`.
+with `just test monorepo`, `just test services/<name>`, or `just test libs/<name>`.
 Browser failure videos are retained automatically under `reports/<scope>/playwright/`
 and attached to the failed Allure test by the shared root `conftest.py`.
 Passing recordings are discarded. See [the report guide](docs/ci-reports.md#browser-failure-videos)
@@ -121,7 +121,7 @@ for configuration and overrides.
 ## GitHub setup and reports
 
 Pants infers dependencies from Python imports using each member's `BUILD` file.
-PR CI selects changed members and their transitive dependents, plus integration.
+PR CI selects changed members and their transitive dependents, plus `monorepo`.
 Shared changes, deletions, and default-branch runs check every member. uv and Just
 continue to install packages and run checks. Declare relationships that cannot be
 inferred from imports explicitly in `BUILD`; no graph regeneration is needed.
@@ -131,7 +131,7 @@ relationships.
 
 Pull requests retain report artifacts. The default branch publishes documentation,
 member coverage, Allure reports/history, and Shields endpoints to GitHub Pages.
-Each member's badges use only that member's check results. Integration coverage
+Each member's badges use only that member's check results. Coverage for `monorepo`
 is reported separately.
 
 GitHub Pages is configured to publish through GitHub Actions at

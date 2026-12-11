@@ -278,8 +278,8 @@ CI uses the same fixtures; no separately configured database service is needed.
 Unit tests do not require Docker, and the development Compose stack does not
 need to be running for integration tests.
 Coverage, JUnit, and Allure output for both suites go under `reports/services/app/`.
-The separate root `tests/` scope remains available for workspace-level integration
-tests and reports under `reports/integration/`.
+The separate `monorepo` scope runs workspace-level tests from the root `tests/`
+directory and reports under `reports/monorepo/`.
 
 ## Async operations
 

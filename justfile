@@ -20,7 +20,7 @@ new-service $name $description="":
 new-lib $name $description="":
     {{ python }} scripts/new_workspace_member.py lib "$name" --description "$description"
 
-# Test one member or integration; omit scope to test everything separately.
+# Test one member or monorepo; omit scope to test everything separately.
 test $scope="": (_validate scope)
     #!/usr/bin/env bash
     set -eu
@@ -31,7 +31,7 @@ test $scope="": (_validate scope)
     rm -rf "$report_dir/coverage" "$report_dir/allure-results" "$report_dir/playwright"
     rm -f "$report_dir/"{junit.xml,coverage.json,coverage.xml,.coverage,test.exit}
     package_option=""
-    if [[ "$scope" == integration ]]; then
+    if [[ "$scope" == monorepo ]]; then
         package_option="--all-packages"
     else
         cd "$scope"
@@ -40,17 +40,17 @@ test $scope="": (_validate scope)
     status=0
     {{ scope_python }} -m pytest tests || status=$?
     printf '%s\n' "$status" > "$report_dir/test.exit"
-    if [[ "$scope" == integration && "$status" == 5 ]]; then exit 0; fi
+    if [[ "$scope" == monorepo && "$status" == 5 ]]; then exit 0; fi
     exit "$status"
 
-# Lint one member or integration; omit scope to lint everything separately.
+# Lint one member or monorepo; omit scope to lint everything separately.
 lint $scope="": (_validate scope)
     #!/usr/bin/env bash
     set -eu
     if [[ -z "$scope" ]]; then exec {{ just }} _all lint; fi
     report_dir="$PWD/reports/$scope"
     paths=("$scope")
-    if [[ "$scope" == integration ]]; then paths=(conftest.py scripts tests); fi
+    if [[ "$scope" == monorepo ]]; then paths=(conftest.py scripts tests); fi
     mkdir -p "$report_dir"
     rm -f "$report_dir/"{ruff.json,ruff-format.json,lint.exit,format.exit}
     status=0
@@ -77,12 +77,12 @@ check $scope="": (_validate scope)
     {{ just }} test "$scope" || status=1
     exit "$status"
 
-# Format one member or integration; omit scope to format all code.
+# Format one member or monorepo; omit scope to format all code.
 format $scope="": (_validate scope)
     #!/usr/bin/env bash
     set -eu
     paths=("${scope:-.}")
-    if [[ "$scope" == integration ]]; then paths=(conftest.py scripts tests); fi
+    if [[ "$scope" == monorepo ]]; then paths=(conftest.py scripts tests); fi
     {{ python }} -m ruff format "${paths[@]}"
 
 # Build documentation.
@@ -109,11 +109,11 @@ reports:
 _validate $scope:
     #!/usr/bin/env bash
     set -eu
-    if [[ -z "$scope" || "$scope" == integration ]]; then exit 0; fi
+    if [[ -z "$scope" || "$scope" == monorepo ]]; then exit 0; fi
     for manifest in services/*/pyproject.toml libs/*/pyproject.toml; do
         if [[ -f "$manifest" && "${manifest%/pyproject.toml}" == "$scope" ]]; then exit 0; fi
     done
-    printf 'Unknown scope: %s. Use services/<name>, libs/<name>, or integration.\n' "$scope" >&2
+    printf 'Unknown scope: %s. Use services/<name>, libs/<name>, or monorepo.\n' "$scope" >&2
     exit 1
 
 # Run every scope even after a failure.
@@ -125,7 +125,7 @@ _all $command:
         [[ -f "$manifest" ]] || continue
         {{ just }} "$command" "${manifest%/pyproject.toml}" || status=1
     done
-    {{ just }} "$command" integration || status=1
+    {{ just }} "$command" monorepo || status=1
     exit "$status"
 
 # Static security checks; fail on findings and retain SARIF/HTML reports.
