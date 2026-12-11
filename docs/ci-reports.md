@@ -112,11 +112,15 @@ reads only Allure report folders, excluding the custom `summary.json` files from
 `just reports`. It is pinned to `v0.9.0`, whose native table has one row per report,
 including empty matrix members. Dependabot excludes `0.10+` because those releases
 switch to an aggregate table. The `summary` job only prepares the inputs and invokes this action once; it
-does not post a second test summary. A separate sticky security comment links to
-the published security index and the corresponding CI run, without repeating
-Allure statistics. Both comments are updated only after successful Pages deployment.
+does not post a second test summary. A separate sticky security comment contains
+tables with each scanner/scan identity's status, findings by severity and direct
+HTML links, plus the corresponding CI run. It does not repeat Allure statistics.
+The reporting job prepares this Markdown from the native reports; the summary
+job resolves its relative links against the successfully deployed Pages URL.
+Both comments are updated only after successful Pages deployment.
 `build_reports.py` produces Pages indexes and
-badge data, not a PR summary. There is no custom comment renderer.
+badge data. Allure's renderer owns the test summary; the security tables use
+`templates/reports/security-comment.md.jinja` and the existing sticky-comment action.
 Rechecked on 2026-12-04: [v0.10.3](https://github.com/allure-framework/allure-action/blob/v0.10.3/src/index.ts)
 still delegates to `renderReportSummaryMarkdown`; the
 [shared renderer](https://github.com/allure-framework/allure3/blob/main/packages/ci/src/reportMarkdown.ts)

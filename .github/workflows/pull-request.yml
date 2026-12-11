@@ -109,15 +109,27 @@ jobs:
           report-directory: allure-reports/
           remote-href: ${{ steps.url.outputs.href }}
           github-token: ${{ github.token }}
-      - name: Link published security reports
+      - name: Prepare security tables with deployed report URLs
+        id: security-comment
         if: ${{ !cancelled() && steps.url.outputs.href != '' }}
+        env:
+          REPORT_BASE_URL: ${{ steps.url.outputs.href }}security/
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          from urllib.parse import urljoin
+          summary = Path('incoming/security/comment.md').read_text()
+          summary = re.sub(r'\]\(([^)]+)\)', lambda match: '](' + urljoin(os.environ['REPORT_BASE_URL'], match[1]) + ')', summary)
+          Path('security-comment.md').write_text(summary)
+          PY
+      - name: Post security tables
+        if: ${{ !cancelled() && steps.security-comment.outcome == 'success' }}
         uses: marocchino/sticky-pull-request-comment@ce9fea08e4be7d9049893dc16adce10d344b6b2c # v4.0.0
         with:
           header: security-reports
-          message: |
-            [Security reports — Bandit, Semgrep, OWASP ZAP and HTTPS checks](${{ steps.url.outputs.href }}security/)
-
-            HTML reports for [this CI run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}), including failed or skipped checks. Detailed findings remain separate from the Allure test summary.
+          path: security-comment.md
       - name: Record publication status
         if: ${{ !cancelled() && steps.url.outputs.href == '' }}
         run: echo 'Report publication failed. The existing Allure PR comment was left unchanged. See the check-reports artifact for this run.' >> "$GITHUB_STEP_SUMMARY"

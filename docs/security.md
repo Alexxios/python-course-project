@@ -154,8 +154,18 @@ excluded by the path filter is marked skipped. Native scanner exit statuses
 remain authoritative for the CI gate, independently of HTML generation.
 Only the selected reports enter Pages; container logs, OpenAPI fixtures and
 scanner-rule test fixtures stay in the downloadable CI artifacts.
-After a successful deployment, one updated security link in the PR points to this
-section. It does not duplicate Allure's test statistics. The default-branch URL is
+After a successful deployment, one updated security comment in the PR displays
+tables for Bandit, Semgrep, and each ZAP identity, with status, severity counts and
+direct HTML links. Static rows share the combined HTML report and use SARIF levels
+(`error`, `warning`, `note`, `none`); ZAP uses High/Medium/Low/Informational.
+Unrecognized severities have an Unknown column. Missing/skipped results show
+**—**, not zero. Static counts represent SARIF results; ZAP counts alert groups,
+matching its HTML summary, rather than affected URLs. Each ZAP container's exit
+code is retained separately, so a failed scan cannot inherit another identity's
+success. Status follows the scanner and configured policy; permitted findings
+remain included in the counts. Overall pipeline statuses also expose setup,
+HTTP-test, renderer or teardown failures. The tables do not duplicate Allure's
+test statistics. The default-branch URL is
 `/reports/security/`; PRs use `/pr-preview/pr-<number>/security/`.
 
 Both scanners discover every existing `services/*/src` and `libs/*/src` with a
@@ -219,7 +229,7 @@ The runner fails on warnings, findings, setup failures and scanner errors. Only 
 serves JSON with docs disabled; reflected XSS and server-side injection rules remain
 enabled. Timestamp disclosure is informational because UTC lifecycle timestamps
 are documented API response fields. There are no blanket alert suppressions. Reports include HTML, JSON, Markdown, individual HTTP test results in
-`http-junit.xml`, and container logs under `reports/security/zap/`. Temporary credential
+`http-junit.xml`, per-identity `.exit` files, and container logs under `reports/security/zap/`. Temporary credential
 files and the entire disposable stack are removed on exit. Active scanning mutates
 test data: the script has a fixed local target and cannot target a production URL.
 For scan-policy-only iterations after building the current API image, use

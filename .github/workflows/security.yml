@@ -105,6 +105,7 @@ jobs:
             reports/security/zap/*.html
             reports/security/zap/*.json
             reports/security/zap/*.md
+            reports/security/zap/*.exit
             reports/security/zap/containers.log
             reports/security/zap/exit-code.txt
             reports/security/zap/http-junit.xml

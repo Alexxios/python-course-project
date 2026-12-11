@@ -11,7 +11,7 @@ DAST_IMAGE=${DAST_IMAGE:-$project:local}
 compose=(docker compose -p "$project" -f infra/docker-compose.security.yml)
 mkdir -p reports/security/zap
 # Clear old output before setup, including logs and any interrupted-run credentials.
-rm -f reports/security/zap/{anonymous,student,admin}.{html,json,md} \
+rm -f reports/security/zap/{anonymous,student,admin}.{html,json,md,exit} \
     reports/security/zap/*-openapi.json reports/security/zap/edge-checks.json \
     reports/security/zap/{exit-code.txt,containers.log,tokens.json,edge-junit.xml,http-junit.xml}
 cleanup() {
@@ -84,6 +84,9 @@ status=0
 "${compose[@]}" run --rm --no-deps checks || status=1
 "${compose[@]}" run --rm --no-deps prepare
 for role in anonymous student admin; do
-    "${compose[@]}" run --rm --no-deps zap "$role" || status=1
+    scan_status=0
+    "${compose[@]}" run --rm --no-deps zap "$role" || scan_status=$?
+    printf '%s\n' "$scan_status" > "$DAST_MOUNT_DIR/reports/$role.exit"
+    if [[ "$scan_status" != 0 ]]; then status=1; fi
 done
 exit "$status"

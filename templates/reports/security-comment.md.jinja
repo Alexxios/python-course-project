@@ -1,0 +1,20 @@
+### Security checks
+
+**Static analysis**
+
+| Scanner | Status | Error | Warning | Note | None | Unknown | HTML report |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+{% for scanner in scanners -%}
+| {{ scanner.name|capitalize }} | {{ scanner.status }} | {% for level in static_levels %}{{ scanner.severities[level] if scanner.severities is not none else '—' }} | {% endfor %}{% if 'static.html' in files %}[HTML](static.html){% else %}Unavailable{% endif %} |
+{% endfor %}
+**OWASP ZAP**
+
+| Scan identity | Status | High | Medium | Low | Informational | Unknown | HTML report |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+{% for scan in zap_scans -%}
+| {{ scan.name }} | {{ scan.status }} | {% for level in zap_levels %}{{ scan.severities[level] if scan.severities is not none else '—' }} | {% endfor %}{% if 'zap/' + scan.name + '.html' in files %}[HTML](zap/{{ scan.name }}.html){% else %}Unavailable{% endif %} |
+{% endfor %}
+Static counts use SARIF levels (Bandit High/Medium/Low become Error/Warning/Note). Both static rows link to the shared HTML report.
+ZAP counts alert groups, not affected URLs. Status follows each scan's exit code and the configured policy; permitted findings remain in the counts. **—** means results are unavailable or the scan was skipped.
+
+Static pipeline: **{{ static_status }}** · HTTPS/ZAP pipeline: **{{ zap_status }}**.{% if run_url %} [CI run]({{ run_url }}){% endif %}
