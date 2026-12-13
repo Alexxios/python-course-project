@@ -722,10 +722,13 @@ upload-artifact, and deploy Pages actions to publish it. PR reports live under
 <code>/pr-preview/pr-&lt;number&gt;/&lt;scope&gt;/allure/</code>.
 Each PR update replaces that PR's preview; main-site updates preserve previews.</p>
 <p>After updating the preview branch, the PR workflow dispatches <code>pages.yml</code> on the
-default branch and waits for that specific deployment run to succeed. Only then
-does the official
+default branch and waits for that specific deployment run to succeed. A newly
+dispatched run may briefly return HTTP 404; the workflow retries that lookup up
+to 12 times at five-second intervals before starting the deployment watcher.
+Other lookup errors and failed deployments still fail publication. After a
+successful deployment, the official
 <a href="https://github.com/allure-framework/allure-action">allure-framework/allure-action</a>
-post or update the summary <strong>with links</strong> to the hosted PR reports. If deployment
+posts or updates the summary <strong>with links</strong> to the hosted PR reports. If deployment
 fails, times out, or the Pages URL cannot be resolved, the summary job fails and
 leaves the previous PR comment unchanged. It never replaces existing report
 links with an empty column. The job summary points to the retained <code>check-reports</code>

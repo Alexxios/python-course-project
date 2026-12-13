@@ -16,7 +16,7 @@
     "coverage": {
       "schemaVersion": 1,
       "label": "coverage",
-      "message": "97.2%",
+      "message": "98.0%",
       "color": "brightgreen"
     }
   },
@@ -26,9 +26,9 @@
     "skipped": 0
   },
   "coverage": {
-    "covered": 1058,
-    "total": 1089,
-    "percent": 97.15335169880625
+    "covered": 920,
+    "total": 939,
+    "percent": 97.9765708200213
   },
   "has_coverage": true,
   "has_allure": true,

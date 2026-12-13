@@ -1,0 +1,1 @@
+{"uuid": "1b728f17-16b1-41ac-a40a-0224f13ba9fc", "children": ["36cae528-ef0c-44c0-b71c-e22f3f648767"], "befores": [{"name": "course_factory", "status": "passed", "start": 1797187642845, "stop": 1797187642846}], "afters": [{"name": "course_factory::<lambda>", "start": 1797187643002}], "start": 1797187642845, "stop": 1797187643002}
