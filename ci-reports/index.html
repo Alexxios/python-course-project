@@ -462,10 +462,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#browser-failure-videos" class="md-nav__link">
+  <a href="#browser-videos" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Browser failure videos
+        Browser videos
       
     </span>
   </a>
@@ -584,10 +584,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#browser-failure-videos" class="md-nav__link">
+  <a href="#browser-videos" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Browser failure videos
+        Browser videos
       
     </span>
   </a>
@@ -817,16 +817,13 @@ to runs on <code>main</code>; PRs
 dispatch it explicitly before posting their summary, and manual runs remain
 available. The workflow must exist on the default branch before either trigger
 can be used. The downloadable <code>check-reports</code> artifact remains available as well.</p>
-<h2 id="browser-failure-videos">Browser failure videos</h2>
-<p>Monorepo, service, and library pytest configurations enable
-<code>--video=retain-on-failure</code>. Tests using pytest-playwright's managed browser
-fixtures record videos; passing-test recordings are discarded. Install the
-browser before running UI tests, for example
-<code>uv run --group dev python -m playwright install chromium</code>. Linux CI also needs
-<code>playwright install --with-deps chromium</code> and the application under test running.
-Tests that do not use a browser do not launch one.</p>
+<h2 id="browser-videos">Browser videos</h2>
+<p>The app's pytest configuration enables <code>--video=on</code> so the Swagger UI publication
+scenario includes a recording even when it passes. Other scopes retain browser
+videos on failure. Both local development and CI use <code>just bootstrap</code> to install
+headless Chromium. On Linux the recipe also installs the required system libraries.</p>
 <p>Raw videos live under <code>reports/&lt;scope&gt;/playwright/&lt;test&gt;/</code>. The root <code>conftest.py</code>
-attaches finalized WebM files to the corresponding failed Allure test, including
+attaches finalized WebM files to the corresponding Allure test, including
 setup or teardown failures when a recording exists. Member pytest configurations
 set <code>--confcutdir=../..</code> to load this shared hook while retaining their own test
 and coverage settings. No per-test attachment code is needed.</p>
@@ -873,7 +870,7 @@ endpoints in existing member READMEs, <code>templates/service/*/README.md</code>
     │   ├── coverage/                  Only its source, from its tests
     │   ├── allure/                    Its Allure report and trends
     │   ├── allure-results/            Native results and attachments
-    │   ├── playwright/                Retained browser failure videos
+    │   ├── playwright/                Retained browser videos
     │   ├── history.jsonl              Published Allure history snapshot
     │   ├── junit.xml
     │   ├── coverage.xml, coverage.json

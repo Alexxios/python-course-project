@@ -1,0 +1,153 @@
+ Image learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5:local Building 
+ Image learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5:local Building 
+ Image learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5:local Built 
+ Image postgres:19.0 Pulling 
+ Image redis:8.12.1-alpine Pulling 
+ 8e4857f35fce Pulling fs layer 0B
+ d1b64c503654 Pulling fs layer 0B
+ 5545577f5e01 Pulling fs layer 0B
+ 0f12a37b90bb Pulling fs layer 0B
+ c1436cf65049 Pulling fs layer 0B
+ a1361b767ece Pulling fs layer 0B
+ 84a852dae169 Pulling fs layer 0B
+ 7fe3468bf416 Pulling fs layer 0B
+ 0afa8bd0fe3a Pulling fs layer 0B
+ 81b91bcf5b27 Pulling fs layer 0B
+ 4b2aec9a2646 Pulling fs layer 0B
+ 94deba0c8305 Pulling fs layer 0B
+ 769d938263e9 Pulling fs layer 0B
+ ceac4cc42af0 Pulling fs layer 0B
+ d29797ba711d Pulling fs layer 0B
+ 74c614fb2c68 Pulling fs layer 0B
+ deb36ebcc3ec Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 4f4fb700ef54 Already exists 0B
+ d1b64c503654 Download complete 0B
+ a1361b767ece Downloading 2.097MB
+ 769d938263e9 Download complete 0B
+ 8e4857f35fce Download complete 0B
+ deb36ebcc3ec Download complete 0B
+ 5545577f5e01 Download complete 0B
+ 94deba0c8305 Download complete 0B
+ 8e4857f35fce Extracting 1B
+ 7fe3468bf416 Download complete 0B
+ ceac4cc42af0 Download complete 0B
+ d29797ba711d Downloading 2.097MB
+ 0afa8bd0fe3a Download complete 0B
+ a1361b767ece Download complete 0B
+ 81b91bcf5b27 Downloading 2.097MB
+ 4b2aec9a2646 Download complete 0B
+ 8e4857f35fce Pull complete 0B
+ d29797ba711d Downloading 14.68MB
+ 0b967a8bcfb2 Download complete 0B
+ 0f12a37b90bb Download complete 0B
+ c1436cf65049 Download complete 0B
+ 74c614fb2c68 Download complete 0B
+ 83c703da753f Download complete 0B
+ 84a852dae169 Download complete 0B
+ 259595d04c7f Download complete 0B
+ 81b91bcf5b27 Downloading 16.78MB
+ 0f12a37b90bb Extracting 1B
+ 74c614fb2c68 Extracting 1B
+ d29797ba711d Downloading 31.46MB
+ b35fdf16346a Download complete 0B
+ 81b91bcf5b27 Downloading 31.46MB
+ 74c614fb2c68 Extracting 1B
+ 0f12a37b90bb Extracting 1B
+ 81b91bcf5b27 Downloading 51.38MB
+ d29797ba711d Download complete 0B
+ 94deba0c8305 Pull complete 0B
+ ceac4cc42af0 Extracting 1B
+ 74c614fb2c68 Pull complete 0B
+ 0f12a37b90bb Extracting 1B
+ 81b91bcf5b27 Downloading 70.25MB
+ ceac4cc42af0 Pull complete 0B
+ d29797ba711d Extracting 1B
+ a1361b767ece Extracting 1B
+ 0f12a37b90bb Pull complete 0B
+ c1436cf65049 Pull complete 0B
+ 81b91bcf5b27 Downloading 91.23MB
+ d29797ba711d Extracting 1B
+ a1361b767ece Extracting 1B
+ 81b91bcf5b27 Downloading 117.4MB
+ d29797ba711d Extracting 1B
+ a1361b767ece Extracting 1B
+ 81b91bcf5b27 Download complete 0B
+ d29797ba711d Extracting 1B
+ a1361b767ece Pull complete 0B
+ 84a852dae169 Extracting 1B
+ 7fe3468bf416 Pull complete 0B
+ 0afa8bd0fe3a Pull complete 0B
+ d29797ba711d Extracting 1B
+ 84a852dae169 Pull complete 0B
+ 81b91bcf5b27 Extracting 1B
+ d29797ba711d Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ d29797ba711d Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ d29797ba711d Extracting 1B
+ 4f4fb700ef54 Pull complete 0B
+ deb36ebcc3ec Pull complete 0B
+ d29797ba711d Pull complete 0B
+ 81b91bcf5b27 Extracting 1B
+ 769d938263e9 Pull complete 0B
+ Image redis:8.12.1-alpine Pulled 
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 3B
+ d1b64c503654 Pull complete 0B
+ 5545577f5e01 Pull complete 0B
+ 4b2aec9a2646 Pull complete 0B
+ 81b91bcf5b27 Pull complete 0B
+ Image postgres:19.0 Pulled 
+ Network learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5_default Creating 
+ Network learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5_default Created 
+ Volume learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5_postgres-data Creating 
+ Volume learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5_postgres-data Created 
+ Volume learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5_redis-data Creating 
+ Volume learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5_redis-data Created 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-postgres-1 Creating 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-redis-1 Creating 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-postgres-1 Created 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-redis-1 Created 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-migrate-1 Creating 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-migrate-1 Created 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-api-1 Creating 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-api-1 Created 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-postgres-1 Starting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-redis-1 Starting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-redis-1 Started 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-postgres-1 Started 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-postgres-1 Waiting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-postgres-1 Healthy 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-migrate-1 Starting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-migrate-1 Started 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-redis-1 Waiting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-migrate-1 Waiting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-redis-1 Healthy 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-migrate-1 Exited 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-api-1 Starting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-api-1 Started 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-redis-1 Waiting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-postgres-1 Waiting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-api-1 Waiting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-migrate-1 Waiting 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-postgres-1 Healthy 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-redis-1 Healthy 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-migrate-1 Exited 
+ Container learning-e2e-ce7472c6dbbf4b0fa8e270d5768e57c5-api-1 Healthy 

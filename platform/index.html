@@ -1023,9 +1023,15 @@ are named <code>test_&lt;filename&gt;.py</code>: <code>routers/v1/auth.py</code>
 <code>tests/integration/conftest.py</code>; shared API factories live in
 <code>tests/integration/routers/v1/conftest.py</code>. Module-specific fixtures live in the
 corresponding test file.</p>
-<p>Run both suites with <code>just test services/app</code>. From <code>services/app/</code>, select one
-with <code>uv run --package app pytest tests/unit</code> or
-<code>uv run --package app pytest tests/integration</code>. Select a handler with, for example,
+<p>End-to-end tests under <code>services/app/tests/e2e/</code> use HTTP against a disposable
+Docker Compose project. They cover publication and enrollment, completion after a
+failed attempt, independent student progress, and practice from completed lessons.
+The publication scenario submits requests through Swagger UI in Chromium. Its
+Allure result includes a recording of the administrator and student actions.</p>
+<p>Run all three suites with <code>just test services/app</code>. From <code>services/app/</code>, select one
+with <code>uv run --package app pytest tests/unit</code>,
+<code>uv run --package app pytest tests/integration</code> or <code>uv run --package app pytest tests/e2e</code>.
+Select a handler with, for example,
 <code>uv run --package app pytest tests/integration/routers/v1/test_auth.py -k refresh</code>.</p>
 <p>Integration tests require a running Docker daemon. Testcontainers starts one
 PostgreSQL container per session and removes it afterward. The image is read
@@ -1037,7 +1043,7 @@ concurrency and HTTP responsiveness while a PostgreSQL query waits for a lock.
 CI uses the same fixtures; no separately configured database service is needed.
 Unit tests do not require Docker, and the development Compose stack does not
 need to be running for integration tests.
-Coverage, JUnit, and Allure output for both suites go under <code>reports/services/app/</code>.
+Coverage, JUnit, and Allure reports go under <code>reports/services/app/</code>.
 The separate <code>monorepo</code> scope runs workspace-level tests from the root <code>tests/</code>
 directory and reports under <code>reports/monorepo/</code>.</p>
 <h2 id="async-operations">Async operations</h2>

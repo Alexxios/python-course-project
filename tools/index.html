@@ -569,8 +569,9 @@ tests belong in the root <code>tests/</code> directory and run in the <code>mono
 just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>monorepo
 just<span class="w"> </span><span class="nb">test</span>
 </code></pre></div>
-<p>From <code>services/app/</code>, use <code>uv run --package app pytest tests/unit</code> or
-<code>uv run --package app pytest tests/integration</code> to select one suite.</p>
+<p>From <code>services/app/</code>, use <code>uv run --package app pytest tests/unit</code>,
+<code>uv run --package app pytest tests/integration</code> or <code>uv run --package app pytest tests/e2e</code>
+to select one suite.</p>
 <p>For async API tests, use <code>@pytest.mark.anyio</code> with HTTPX's <code>AsyncClient</code> and
 <code>ASGITransport</code>. AnyIO is installed through HTTPX; set the <code>anyio_backend</code>
 fixture to <code>"asyncio"</code> when the application uses asyncio drivers. Manage the
@@ -614,14 +615,12 @@ running integration tests:</p>
 <span class="nb">export</span><span class="w"> </span><span class="nv">TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE</span><span class="o">=</span>/var/run/docker.sock
 just<span class="w"> </span><span class="nb">test</span><span class="w"> </span>services/app
 </code></pre></div>
-<p>Before running browser tests, install Chromium and start the application:</p>
-<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>--group<span class="w"> </span>dev<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>playwright<span class="w"> </span>install<span class="w"> </span>chromium
-</code></pre></div>
-<p>On Linux CI, use <code>playwright install --with-deps chromium</code> to install browser
-system dependencies too. For async browser fixtures, follow Playwright's
+<p>Run <code>just bootstrap</code> to install headless Chromium. On Linux this also installs
+the required system libraries. The Swagger UI test starts its application with
+the Compose files from <code>infra/</code>. For async browser fixtures, follow Playwright's
 <a href="https://playwright.dev/python/docs/test-runners#async-fixtures">async fixture setup</a>,
 which requires the additional <code>pytest-playwright-asyncio</code> plugin and loop
-configuration. See <a href="../ci-reports/#browser-failure-videos">Browser failure videos</a>
+configuration. See <a href="../ci-reports/#browser-videos">Browser videos</a>
 for the included sync fixtures' recording and Allure integration.</p>
 <h2 id="workspace-tooling">Workspace tooling</h2>
 <table>
