@@ -64,36 +64,36 @@ A timestamp was disclosed by the application/web server. - Unix
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
-  * Evidence: `1797360745`
-  * Other Info: `1797360745, which evaluates to: 2026-12-15 18:52:25.`
+  * Evidence: `1797363151`
+  * Other Info: `1797363151, which evaluates to: 2026-12-15 19:32:31.`
 * URL: https://nginx/api/v1/me
   * Node Name: `https://nginx/api/v1/me`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
-  * Evidence: `1797360739`
-  * Other Info: `1797360739, which evaluates to: 2026-12-15 18:52:19.`
-* URL: https://nginx/api/v1/me/courses/2/progress
-  * Node Name: `https://nginx/api/v1/me/courses/2/progress`
+  * Evidence: `1797363146`
+  * Other Info: `1797363146, which evaluates to: 2026-12-15 19:32:26.`
+* URL: https://nginx/api/v1/me/practice-quizzes%3Flimit=20&offset=0
+  * Node Name: `https://nginx/api/v1/me/practice-quizzes (limit,offset)`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
-  * Evidence: `1797360745`
-  * Other Info: `1797360745, which evaluates to: 2026-12-15 18:52:25.`
+  * Evidence: `1797363151`
+  * Other Info: `1797363151, which evaluates to: 2026-12-15 19:32:31.`
 * URL: https://nginx/api/v1/lessons/2/attempts
   * Node Name: `https://nginx/api/v1/lessons/2/attempts ()({answers:[{question_id,option}]})`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
-  * Evidence: `1797360841`
-  * Other Info: `1797360841, which evaluates to: 2026-12-15 18:54:01.`
+  * Evidence: `1797363239`
+  * Other Info: `1797363239, which evaluates to: 2026-12-15 19:33:59.`
 * URL: https://nginx/api/v1/lessons/2/complete
   * Node Name: `https://nginx/api/v1/lessons/2/complete`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
-  * Evidence: `1797360745`
-  * Other Info: `1797360745, which evaluates to: 2026-12-15 18:52:25.`
+  * Evidence: `1797363151`
+  * Other Info: `1797363151, which evaluates to: 2026-12-15 19:32:31.`
 
 Instances: Systemic
 
@@ -246,15 +246,15 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/.zap8656439079199894237
-  * Node Name: `https://nginx/.zap8656439079199894237`
+* URL: https://nginx/.zap3860693410692714331
+  * Node Name: `https://nginx/.zap3860693410692714331`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/8452318162322276923
-  * Node Name: `https://nginx/8452318162322276923`
+* URL: https://nginx/7789139741541550419
+  * Node Name: `https://nginx/7789139741541550419`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -393,8 +393,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/1793488319783586233
-  * Node Name: `https://nginx/api/1793488319783586233`
+* URL: https://nginx/api/6883208900046562353
+  * Node Name: `https://nginx/api/6883208900046562353`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -442,8 +442,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/4838236294151018517
-  * Node Name: `https://nginx/api/v1/4838236294151018517`
+* URL: https://nginx/api/v1/7678852056115804750
+  * Node Name: `https://nginx/api/v1/7678852056115804750`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -484,8 +484,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/courses/2/7211006730506032092
-  * Node Name: `https://nginx/api/v1/courses/2/7211006730506032092`
+* URL: https://nginx/api/v1/courses/2/5473684457884912988
+  * Node Name: `https://nginx/api/v1/courses/2/5473684457884912988`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -519,8 +519,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/courses/6544523691499966894
-  * Node Name: `https://nginx/api/v1/courses/6544523691499966894`
+* URL: https://nginx/api/v1/courses/4113267830807355128
+  * Node Name: `https://nginx/api/v1/courses/4113267830807355128`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -568,6 +568,13 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `422`
   * Other Info: ``
+* URL: https://nginx/api/v1/lessons/1706431244478831539
+  * Node Name: `https://nginx/api/v1/lessons/1706431244478831539`
+  * Method: `GET`
+  * Parameter: ``
+  * Attack: ``
+  * Evidence: `422`
+  * Other Info: ``
 * URL: https://nginx/api/v1/lessons/2/.env
   * Node Name: `https://nginx/api/v1/lessons/2/.env`
   * Method: `GET`
@@ -582,8 +589,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/lessons/2/3362417691485311094
-  * Node Name: `https://nginx/api/v1/lessons/2/3362417691485311094`
+* URL: https://nginx/api/v1/lessons/2/3859399455197168424
+  * Node Name: `https://nginx/api/v1/lessons/2/3859399455197168424`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -631,13 +638,6 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/lessons/7643974682204571291
-  * Node Name: `https://nginx/api/v1/lessons/7643974682204571291`
-  * Method: `GET`
-  * Parameter: ``
-  * Attack: ``
-  * Evidence: `422`
-  * Other Info: ``
 * URL: https://nginx/api/v1/lessons/trace.axd
   * Node Name: `https://nginx/api/v1/lessons/trace.axd`
   * Method: `GET`
@@ -659,8 +659,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/me/5283397774548700011
-  * Node Name: `https://nginx/api/v1/me/5283397774548700011`
+* URL: https://nginx/api/v1/me/6741348207436735559
+  * Node Name: `https://nginx/api/v1/me/6741348207436735559`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -736,8 +736,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/me/courses/2/6033677672122796218
-  * Node Name: `https://nginx/api/v1/me/courses/2/6033677672122796218`
+* URL: https://nginx/api/v1/me/courses/2/4491843916713454743
+  * Node Name: `https://nginx/api/v1/me/courses/2/4491843916713454743`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -750,8 +750,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/me/courses/6209640436901263117
-  * Node Name: `https://nginx/api/v1/me/courses/6209640436901263117`
+* URL: https://nginx/api/v1/me/courses/3388042486857541091
+  * Node Name: `https://nginx/api/v1/me/courses/3388042486857541091`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -799,8 +799,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/me/practice-quizzes/1/6897009449250490644
-  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1/6897009449250490644`
+* URL: https://nginx/api/v1/me/practice-quizzes/1/8343442691326734752
+  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1/8343442691326734752`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -827,8 +827,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/api/v1/me/practice-quizzes/6474367916418918811
-  * Node Name: `https://nginx/api/v1/me/practice-quizzes/6474367916418918811`
+* URL: https://nginx/api/v1/me/practice-quizzes/1745834544541524902
+  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1745834544541524902`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -1142,8 +1142,8 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
-* URL: https://nginx/zap6030056609856636136
-  * Node Name: `https://nginx/zap6030056609856636136`
+* URL: https://nginx/zap9048033866812195723
+  * Node Name: `https://nginx/zap9048033866812195723`
   * Method: `GET`
   * Parameter: ``
   * Attack: ``
@@ -1157,14 +1157,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/ (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/ (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/ (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/ (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1178,14 +1178,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/api%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/api%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1199,14 +1199,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/api/v1%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/api/v1%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1220,14 +1220,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/courses%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/courses (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/courses (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/courses%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/courses (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/courses (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1248,14 +1248,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/courses/2%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/courses/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/courses/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/courses/2%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/courses/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/courses/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1283,14 +1283,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `409`
   * Other Info: ``
 * URL: https://nginx/api/v1/courses/2/enroll%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/courses/2/enroll (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/courses/2/enroll (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `409`
   * Other Info: ``
 * URL: https://nginx/api/v1/courses/2/enroll%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/courses/2/enroll (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/courses/2/enroll (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1311,14 +1311,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/courses/2/lessons%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/courses/2/lessons (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/courses/2/lessons (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/courses/2/lessons%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/courses/2/lessons (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/courses/2/lessons (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1332,14 +1332,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/api/v1/lessons%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/lessons (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/lessons (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/api/v1/lessons%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/lessons (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/lessons (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1353,14 +1353,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/lessons/2%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/lessons/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/lessons/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/lessons/2%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/lessons/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/lessons/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1381,14 +1381,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `422`
   * Other Info: ``
 * URL: https://nginx/api/v1/lessons/2/attempts%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/lessons/2/attempts (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/lessons/2/attempts (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `422`
   * Other Info: ``
 * URL: https://nginx/api/v1/lessons/2/attempts%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/lessons/2/attempts (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/lessons/2/attempts (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1402,28 +1402,28 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/me (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/me (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/attempts%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/attempts (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/me/attempts (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/attempts%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/attempts (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/me/attempts (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1444,14 +1444,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/courses%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/courses (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/me/courses (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/courses%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/courses (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/me/courses (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1472,14 +1472,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/courses/2%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/courses/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/me/courses/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `404`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/courses/2%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/courses/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/me/courses/2 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1493,14 +1493,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/courses/2/progress%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/courses/2/progress (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/me/courses/2/progress (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/courses/2/progress%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/courses/2/progress (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/me/courses/2/progress (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1521,14 +1521,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `422`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/practice-quizzes%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/practice-quizzes (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/me/practice-quizzes (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `422`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/practice-quizzes%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/practice-quizzes (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/me/practice-quizzes (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1549,14 +1549,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/practice-quizzes/1%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `405`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/practice-quizzes/1%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1 (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
@@ -1577,14 +1577,14 @@ Raised by the 'Alert on HTTP Response Code Error' script
   * Evidence: `422`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/practice-quizzes/1/submit%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1/submit (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo eenrca89dhnk...)`
+  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1/submit (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('cmd.exe /C echo w5lsao3swq98...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``
   * Evidence: `422`
   * Other Info: ``
 * URL: https://nginx/api/v1/me/practice-quizzes/1/submit%3F-d+allow_url_include%253d1+-d+auto_prepend_file%253dphp://input
-  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1/submit (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo eenrca89dhnkcot8k4xb',$...)`
+  * Node Name: `https://nginx/api/v1/me/practice-quizzes/1/submit (-d allow_url_include=1 -d auto_prepend_f...)(<?php exec('echo w5lsao3swq987iy1x7xs',$...)`
   * Method: `POST`
   * Parameter: ``
   * Attack: ``

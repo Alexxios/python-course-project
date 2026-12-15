@@ -12,13 +12,13 @@
       "invocations": [
         {
           "executionSuccessful": true,
-          "endTimeUtc": "2026-12-15T18:51:33Z"
+          "endTimeUtc": "2026-12-15T19:31:28Z"
         }
       ],
       "properties": {
         "metrics": {
           "_totals": {
-            "loc": 1726,
+            "loc": 1837,
             "nosec": 0,
             "skipped_tests": 0,
             "SEVERITY.UNDEFINED": 0,
@@ -226,7 +226,7 @@
             "CONFIDENCE.HIGH": 0
           },
           "services/app/src/app/config.py": {
-            "loc": 20,
+            "loc": 22,
             "nosec": 0,
             "skipped_tests": 0,
             "SEVERITY.UNDEFINED": 0,
@@ -278,7 +278,7 @@
             "CONFIDENCE.HIGH": 0
           },
           "services/app/src/app/main.py": {
-            "loc": 63,
+            "loc": 69,
             "nosec": 0,
             "skipped_tests": 0,
             "SEVERITY.UNDEFINED": 0,
@@ -357,6 +357,19 @@
           },
           "services/app/src/app/models.py": {
             "loc": 110,
+            "nosec": 0,
+            "skipped_tests": 0,
+            "SEVERITY.UNDEFINED": 0,
+            "SEVERITY.LOW": 0,
+            "SEVERITY.MEDIUM": 0,
+            "SEVERITY.HIGH": 0,
+            "CONFIDENCE.UNDEFINED": 0,
+            "CONFIDENCE.LOW": 0,
+            "CONFIDENCE.MEDIUM": 0,
+            "CONFIDENCE.HIGH": 0
+          },
+          "services/app/src/app/observability.py": {
+            "loc": 103,
             "nosec": 0,
             "skipped_tests": 0,
             "SEVERITY.UNDEFINED": 0,

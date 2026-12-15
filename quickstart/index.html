@@ -614,8 +614,9 @@ persists in the shared <code>postgres-data</code> volume.</p>
 <p><code>POSTGRES_DB</code>, <code>POSTGRES_USER</code>, and <code>POSTGRES_PASSWORD</code> default to <code>app</code> for local
 development. Override them in <code>.env</code> before the first startup. Use URL-safe
 credentials (letters, digits, <code>_</code>, <code>-</code>) with this local Compose template, which
-interpolates them into the connection URL. Omit the final <code>api</code> from the startup
-command to include Redis, Prometheus, and Grafana in the same stack. See
+interpolates them into the connection URL. The API starts with PostgreSQL, Redis
+and Loki. Omit the final <code>api</code> from the startup command to include Prometheus
+and Grafana and open the <a href="http://localhost:3000/d/learning-api">API dashboard</a>. See
 <code>infra/README.md</code> for connection and monitoring settings, and for notes on data
 from the previous root Compose stack.</p>
 <p>Inspect logs or stop the combined stack with the same Compose files:</p>

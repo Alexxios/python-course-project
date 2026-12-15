@@ -10,7 +10,7 @@
     "tests": {
       "schemaVersion": 1,
       "label": "tests",
-      "message": "50 passed",
+      "message": "52 passed",
       "color": "brightgreen"
     },
     "coverage": {
@@ -21,13 +21,13 @@
     }
   },
   "tests": {
-    "passed": 50,
+    "passed": 52,
     "failed": 0,
     "skipped": 1
   },
   "coverage": {
     "covered": 0,
-    "total": 987,
+    "total": 1069,
     "percent": 0.0
   },
   "has_coverage": true,
