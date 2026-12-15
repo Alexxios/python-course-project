@@ -17,6 +17,7 @@ from api_support.application import SecureFastAPI
 from api_support.errors import conflict_handler, database_error_handler, validation_error_handler
 from api_support.rate_limit import create_limiter, rate_limit_unavailable
 from app.config import Settings
+from app.observability import HttpTelemetry, HttpTelemetryMiddleware
 from app.routers.v1 import create_router
 from db_support.engine import create_database
 
@@ -24,9 +25,10 @@ from db_support.engine import create_database
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Initialize required resources before marking this instance ready.
-    app.state.ready = True
     try:
-        yield
+        with app.state.telemetry.run(app.state.settings):
+            app.state.ready = True
+            yield
     finally:
         app.state.ready = False
         await app.state.engine.dispose()
@@ -35,6 +37,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app(*, settings: Settings | None = None) -> FastAPI:
     """Build an independent API instance; migrate explicitly before starting it."""
     settings = settings if settings is not None else Settings()
+    telemetry = HttpTelemetry()
     app = SecureFastAPI(
         title="Учебная платформа",
         version="1.0.0",
@@ -64,6 +67,9 @@ def create_app(*, settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(RedisError, rate_limit_unavailable)
     app.state.ready = False
     app.state.settings = settings
+    app.state.telemetry = telemetry
+    if settings.metrics_port or settings.otel_exporter_otlp_logs_endpoint:
+        app.add_middleware(HttpTelemetryMiddleware, telemetry=telemetry)
     app.state.engine = create_database(settings.database_url)
     app.state.sessions = async_sessionmaker(app.state.engine, expire_on_commit=False)
     app.include_router(create_router(app.state.limiter, settings))

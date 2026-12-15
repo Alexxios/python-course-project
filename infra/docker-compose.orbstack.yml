@@ -1,0 +1,21 @@
+# Package the monitoring configuration when OrbStack cannot mount the project directory.
+services:
+  prometheus:
+    image: learning-platform-prometheus:local
+    build:
+      context: ./prometheus
+      dockerfile_inline: |
+        FROM prom/prometheus:v3.16.0
+        COPY prometheus.yml /etc/prometheus/prometheus.yml
+    volumes: !override
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: learning-platform-grafana:local
+    build:
+      context: ./grafana
+      dockerfile_inline: |
+        FROM grafana/grafana:13.4.0
+        COPY provisioning/ /etc/grafana/provisioning/
+    volumes: !override
+      - grafana-data:/var/lib/grafana

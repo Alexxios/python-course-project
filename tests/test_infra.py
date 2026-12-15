@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMBINATIONS = {
     "base": ["docker-compose.yml"],
     "dev": ["docker-compose.yml", "docker-compose.dev.yml"],
+    "orbstack": ["docker-compose.yml", "docker-compose.dev.yml", "docker-compose.orbstack.yml"],
     "https": ["docker-compose.yml", "docker-compose.dev.yml", "docker-compose.https.yml"],
     "security": ["docker-compose.security.yml"],
 }
