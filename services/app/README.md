@@ -101,16 +101,24 @@ single source file are named `test_<source_filename>.py`, for example:
 `tests/integration/routers/v1/conftest.py` provides account and course factories.
 Fixtures specific to a source module live in its test file.
 
-Run both suites with `just test services/app`. To select a suite or source module:
+`tests/e2e/` exercises publication, course completion, separate student accounts
+and personalized practice through the API's published HTTP port. Pytest starts a
+disposable stack using `infra/docker-compose.yml` and `infra/docker-compose.dev.yml`.
+The publication scenario opens the app's Swagger UI in Chromium, which loads its
+JavaScript and CSS from jsDelivr. Allure retains the video on both success and failure.
+Run `just bootstrap` from the workspace root before the first run to install Chromium.
+
+Run all three suites with `just test services/app`. To select a suite or source module:
 
 ```bash
 cd services/app
 uv run --package app pytest tests/unit
 uv run --package app pytest tests/integration
+uv run --package app pytest tests/e2e
 uv run --package app pytest tests/integration/routers/v1/test_auth.py -k refresh
 ```
 
-Run `just check services/app` for service lint and both test suites, or `just check` for all scopes,
+Run `just check services/app` for service lint and all three test suites, or `just check` for all scopes,
 generated README validation, and documentation. The suite uses pytest, coverage,
 Allure, Hypothesis, Schemathesis, and RESPX. Integration tests need a running
 Docker daemon. Testcontainers starts one PostgreSQL container per test session

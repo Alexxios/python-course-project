@@ -7,10 +7,11 @@ just := quote(just_executable()) + " --justfile " + quote(justfile())
 help:
     @{{ just }} --list
 
-# Install shared development/documentation tools.
+# Install shared development and documentation tools, plus Chromium for browser tests.
 bootstrap:
     @test -f .env || cp .env.example .env
     {{ quote(uv) }} sync --locked --group dev --group docs
+    {{ quote(uv) }} run --no-sync python -m playwright install --with-deps --only-shell chromium
 
 # Create a service, with an optional description.
 new-service $name $description="":

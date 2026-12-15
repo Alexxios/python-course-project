@@ -202,18 +202,15 @@ dispatch it explicitly before posting their summary, and manual runs remain
 available. The workflow must exist on the default branch before either trigger
 can be used. The downloadable `check-reports` artifact remains available as well.
 
-## Browser failure videos
+## Browser videos
 
-Monorepo, service, and library pytest configurations enable
-`--video=retain-on-failure`. Tests using pytest-playwright's managed browser
-fixtures record videos; passing-test recordings are discarded. Install the
-browser before running UI tests, for example
-`uv run --group dev python -m playwright install chromium`. Linux CI also needs
-`playwright install --with-deps chromium` and the application under test running.
-Tests that do not use a browser do not launch one.
+The app's pytest configuration enables `--video=on` so the Swagger UI publication
+scenario includes a recording even when it passes. Other scopes retain browser
+videos on failure. Both local development and CI use `just bootstrap` to install
+headless Chromium. On Linux the recipe also installs the required system libraries.
 
 Raw videos live under `reports/<scope>/playwright/<test>/`. The root `conftest.py`
-attaches finalized WebM files to the corresponding failed Allure test, including
+attaches finalized WebM files to the corresponding Allure test, including
 setup or teardown failures when a recording exists. Member pytest configurations
 set `--confcutdir=../..` to load this shared hook while retaining their own test
 and coverage settings. No per-test attachment code is needed.
@@ -270,7 +267,7 @@ endpoints in existing member READMEs, `templates/service/*/README.md`,
     │   ├── coverage/                  Only its source, from its tests
     │   ├── allure/                    Its Allure report and trends
     │   ├── allure-results/            Native results and attachments
-    │   ├── playwright/                Retained browser failure videos
+    │   ├── playwright/                Retained browser videos
     │   ├── history.jsonl              Published Allure history snapshot
     │   ├── junit.xml
     │   ├── coverage.xml, coverage.json

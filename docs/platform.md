@@ -262,9 +262,16 @@ are named `test_<filename>.py`: `routers/v1/auth.py` maps to
 `tests/integration/routers/v1/conftest.py`. Module-specific fixtures live in the
 corresponding test file.
 
-Run both suites with `just test services/app`. From `services/app/`, select one
-with `uv run --package app pytest tests/unit` or
-`uv run --package app pytest tests/integration`. Select a handler with, for example,
+End-to-end tests under `services/app/tests/e2e/` use HTTP against a disposable
+Docker Compose project. They cover publication and enrollment, completion after a
+failed attempt, independent student progress, and practice from completed lessons.
+The publication scenario submits requests through Swagger UI in Chromium. Its
+Allure result includes a recording of the administrator and student actions.
+
+Run all three suites with `just test services/app`. From `services/app/`, select one
+with `uv run --package app pytest tests/unit`,
+`uv run --package app pytest tests/integration` or `uv run --package app pytest tests/e2e`.
+Select a handler with, for example,
 `uv run --package app pytest tests/integration/routers/v1/test_auth.py -k refresh`.
 
 Integration tests require a running Docker daemon. Testcontainers starts one
@@ -277,7 +284,7 @@ concurrency and HTTP responsiveness while a PostgreSQL query waits for a lock.
 CI uses the same fixtures; no separately configured database service is needed.
 Unit tests do not require Docker, and the development Compose stack does not
 need to be running for integration tests.
-Coverage, JUnit, and Allure output for both suites go under `reports/services/app/`.
+Coverage, JUnit, and Allure reports go under `reports/services/app/`.
 The separate `monorepo` scope runs workspace-level tests from the root `tests/`
 directory and reports under `reports/monorepo/`.
 
