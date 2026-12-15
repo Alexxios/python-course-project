@@ -7,11 +7,11 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
-        exclude: ^infra/docker-compose\.https\.yml$
+        exclude: ^infra/docker-compose\.(https|orbstack)\.yml$
       - id: check-yaml
         name: check yaml (Compose custom tags)
-        files: ^infra/docker-compose\.https\.yml$
-        # Compose's !reset is valid YAML; its semantics are checked by Compose in CI.
+        files: ^infra/docker-compose\.(https|orbstack)\.yml$
+        # Compose validates !reset and !override in the infrastructure tests.
         args: [--unsafe]
       - id: check-toml
       - id: check-merge-conflict

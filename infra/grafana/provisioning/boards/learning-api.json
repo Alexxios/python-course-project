@@ -1,0 +1,52 @@
+{
+  "uid": "learning-api",
+  "title": "Учебная платформа · API",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "time": { "from": "now-1h", "to": "now" },
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "bargauge",
+      "title": "Запросы по операциям и кодам HTTP с момента запуска API",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (method, operation, status) (learning_http_requests_total{job=\"api\"})",
+          "instant": true,
+          "legendFormat": "{{method}} {{operation}} · {{status}}"
+        }
+      ],
+      "options": { "orientation": "horizontal", "displayMode": "basic" }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Время ответа по операциям · p95 за 5 минут",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 9 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s", "min": 0 }, "overrides": [] },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (operation, le) (rate(learning_http_request_duration_seconds_bucket{job=\"api\"}[5m])))",
+          "legendFormat": "{{operation}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "logs",
+      "title": "Журнал запросов API",
+      "gridPos": { "x": 0, "y": 9, "w": 24, "h": 12 },
+      "datasource": { "type": "loki", "uid": "loki" },
+      "targets": [
+        { "refId": "A", "expr": "{service_name=\"learning-api\"}", "queryType": "range" }
+      ],
+      "options": { "showTime": true, "sortOrder": "Descending", "enableLogDetails": true }
+    }
+  ]
+}

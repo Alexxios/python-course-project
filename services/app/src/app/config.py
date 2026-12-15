@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     access_token_seconds: int = Field(default=900, ge=60, le=86400)
     refresh_token_seconds: int = Field(default=604800, ge=300, le=2592000)
     docs_enabled: bool = False
+    metrics_port: int | None = Field(default=None, ge=1, le=65535)
+    otel_exporter_otlp_logs_endpoint: str | None = None
     allowed_hosts: list[str] = ["localhost", "127.0.0.1", "[::1]", "test", "testserver"]
     rate_limit_enabled: bool = True
     rate_limit_storage_uri: str = "memory://"

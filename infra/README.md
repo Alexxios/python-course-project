@@ -4,10 +4,10 @@
 
 Run `just check-infra` (pytest in `tests/test_infra.py`) to validate the base, development, HTTPS and isolated
 security configurations without starting containers. CI uses this same command.
-The targeted pre-commit YAML exception permits `!reset` only in the HTTPS overlay;
-Compose validates its meaning and the check verifies that the API has no host port.
+Compose validates the custom YAML tags in the HTTPS and OrbStack overlays.
+The HTTPS check verifies that the API has no host port.
 
-Start PostgreSQL, Redis, Prometheus, and Grafana from the workspace root.
+Start PostgreSQL, Redis, Prometheus, Loki, and Grafana from the workspace root.
 `just bootstrap` creates `.env` from `.env.example` if it is missing:
 
 ```bash
@@ -20,6 +20,7 @@ docker compose --env-file .env -f infra/docker-compose.yml up -d --wait
 | PostgreSQL | `127.0.0.1:5432` | Application database. Database, user, and password default to `app`. |
 | Redis | `127.0.0.1:6379` | Cache, task broker, or other application state. No password in the local starter. |
 | Prometheus | <http://localhost:9090> | Metrics storage; check scrape targets at `/targets`. |
+| Loki | Internal `loki:3100` | Stores API operation logs for Grafana. |
 | Grafana | <http://localhost:3000> | Dashboards; sign in with `admin` / `admin` and change the password on first login. |
 
 All published ports bind to localhost. These credentials are local development
@@ -65,9 +66,8 @@ whose data uses the existing `postgres-data` volume. Migrations wait for Postgre
 to become healthy; the API starts only after migrations finish successfully. The API listens on
 `127.0.0.1:8000`; set `APP_PORT` in `.env` to change that port.
 
-The final `api` limits startup to the application and its database dependencies.
-Redis is also required for rate limits. Omit it to include Prometheus and Grafana in the same stack. Add future
-application services to `docker-compose.dev.yml` as well.
+The final `api` starts the API with migrations, PostgreSQL, Redis for rate limits,
+and Loki for operation logs. Omit `api` to include Prometheus and Grafana.
 
 Inspect logs and stop the combined stack with:
 
@@ -103,45 +103,32 @@ persistent development stack.
 
 ## Local monitoring
 
-Prometheus scrapes itself every 15 seconds. In Grafana's Explore view, select
-Prometheus and query `up` to verify the connection. Grafana's Prometheus data
-source is provisioned automatically.
-
-Edit `prometheus/prometheus.yml` to add scrape targets and
-`grafana/provisioning/datasources/prometheus.yml` to change the data source.
-Restart the corresponding service after editing its configuration:
-
-```bash
-docker compose --env-file .env -f infra/docker-compose.yml restart prometheus
-docker compose --env-file .env -f infra/docker-compose.yml restart grafana
-```
-
-## Application metrics
-
-Start the application together with the monitoring services:
+Start the application and monitoring services from the workspace root.
 
 ```bash
 docker compose --env-file .env -f infra/docker-compose.yml -f infra/docker-compose.dev.yml up --build -d
 ```
 
-Once the API exposes a Prometheus-format `/metrics` endpoint, append this job
-to `scrape_configs` in `prometheus/prometheus.yml`:
+With OrbStack, append `-f infra/docker-compose.orbstack.yml` before `up` to
+package the monitoring configuration in the images. Set `APP_PORT` and
+`POSTGRES_PORT` if the default host ports are occupied.
 
-```yaml
-  - job_name: api
-    metrics_path: /metrics
-    static_configs:
-      - targets: ["api:80"]
-```
+Open the [learning API dashboard](http://localhost:3000/d/learning-api) to see
+request counts by operation and HTTP status, p95 latency over five minutes, and
+recent request logs. Prometheus discovers the API in Docker DNS and scrapes
+`api:9101/metrics` every 15 seconds. Loki receives batched HTTP operation logs
+and keeps them in the `loki-data` volume. Successful health probes are omitted
+from request telemetry. Failed probes appear alongside other errors.
 
-Use the Compose service name and its container port. Installing Python packages
-alone does not expose an endpoint; configure it in the application. Restart
-Prometheus after adding the job, then check `/targets`. Add one job per service.
+For a quick check, open Swagger UI at `/api/v1/docs` and call the course catalog
+at `/api/v1/courses`. Grafana Explore supports the following queries.
 
-The image versions are pinned in `docker-compose.yml` and updated by Dependabot.
-See the [Prometheus configuration reference](https://prometheus.io/docs/prometheus/latest/configuration/)
-and [Grafana provisioning guide](https://grafana.com/docs/grafana/latest/administration/provisioning/)
-for additional settings.
+| Source | Query | Result |
+| --- | --- | --- |
+| Prometheus | `up{job="api"}` | Whether Prometheus can scrape the API |
+| Prometheus | `sum by (operation, status) (learning_http_requests_total)` | Completed requests since API startup |
+| Loki | `{service_name="learning-api"}` | Requests with the operation, HTTP status and duration |
+| Loki | `{service_name="learning-api"} \| http_response_status_code >= 400` | Client and server errors |
 
 ## Kubernetes
 
