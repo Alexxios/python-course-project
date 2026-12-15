@@ -7,6 +7,7 @@ x-application: &application
   environment:
     DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-app}
     RATE_LIMIT_STORAGE_URI: redis://redis:6379/1
+    RATE_LIMIT_AUTH: ${RATE_LIMIT_AUTH:-5/minute}
     DOCS_ENABLED: ${DOCS_ENABLED:-true}
     QUIZ_GENERATOR: ${QUIZ_GENERATOR:-local}
     OPENAI_API_KEY: ${OPENAI_API_KEY:-}

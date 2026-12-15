@@ -40,7 +40,7 @@ where = ["src"]
 "*" = ["py.typed"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests/unit", "tests/integration"]
+testpaths = ["tests/unit", "tests/integration", "tests/e2e"]
 markers = ["fuzz: generated API inputs and property checks"]
 # Load shared workspace hooks while retaining this member's pytest configuration.
 addopts = [
@@ -54,7 +54,7 @@ addopts = [
     "--junitxml=../../reports/services/app/junit.xml",
     "--alluredir=../../reports/services/app/allure-results",
     "--clean-alluredir",
-    "--video=retain-on-failure",
+    "--video=on",
     "--output=../../reports/services/app/playwright",
 ]
 

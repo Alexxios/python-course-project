@@ -69,7 +69,7 @@ Service `main.py` assembles the application and its lifespan; `routers/health.py
 provides `/api/v1/health/live` and `/api/v1/health/ready` for internal HTTP probes. Readiness returns 503
 when the instance is unavailable. Add business route groups under `routers/v1/`
 with `RateLimitedRoute` and register business routes in the protected router in
-`routers/v1/__init__.py`. Both app test suites mirror the
+`routers/v1/__init__.py`. The app's unit and integration suites mirror the
 directories in `src/app/`, naming tests for a source file `test_<filename>.py`.
 Shared setup lives in the nearest `conftest.py`.
 Import shared components directly from `api_support` and `db_support` so package
@@ -87,8 +87,8 @@ includes `header.md.jinja` for the tables. Run `just codegen` after manually
 adding, removing, or renaming members. `just check-generated` checks for drift.
 Member READMEs contain direct Markdown links and remain yours to edit.
 
-`just bootstrap` installs shared dev/docs tools and creates `.env` from
-`.env.example` if missing. `just test`, `just lint`, and `just check` run each
+`just bootstrap` installs the shared dev/docs tools and headless Chromium. It creates
+`.env` from `.env.example` if missing. `just test`, `just lint`, and `just check` run each
 member independently, then the `monorepo` scope. Append a scope to select it,
 such as `just test services/app` or `just check monorepo`. Each test scope has
 its own environment under `.venvs/` and output under `reports/`. Checks continue across
@@ -96,7 +96,8 @@ members and return failure if any member fails. An empty `monorepo` suite is
 allowed; a member without tests fails its test check.
 
 Each member's pytest configuration discovers its own tests and measures its
-`src/`. The app discovers both `tests/unit/` and `tests/integration/`. Root pytest
+`src/`. The app discovers `tests/unit/`, `tests/integration/`, and `tests/e2e/`.
+The end-to-end suite exercises the HTTP API on a disposable Compose stack. Root pytest
 configuration covers workspace-level tests in the `monorepo` scope. These
 files stay editable; creating a member does not regenerate them.
 
@@ -115,14 +116,13 @@ and Grafana, configure database connections, and add application metrics targets
 
 ## Browser tests
 
-pytest-playwright is included in the shared `dev` group. Before running UI tests,
-install a browser with `uv run --group dev python -m playwright install chromium`
-and start the application under test. Linux CI also needs browser OS dependencies
-(`playwright install --with-deps chromium`). Run tests in the selected scope
+pytest-playwright is included in the shared `dev` group. Run `just bootstrap` before
+the first UI test. On Linux this also installs Chromium's system dependencies.
+The Swagger UI test starts the application with Compose. Run tests in the selected scope
 with `just test monorepo`, `just test services/<name>`, or `just test libs/<name>`.
-Browser failure videos are retained automatically under `reports/<scope>/playwright/`
-and attached to the failed Allure test by the shared root `conftest.py`.
-Passing recordings are discarded. See [the report guide](docs/ci-reports.md#browser-failure-videos)
+The app retains videos of passing and failing browser tests under `reports/services/app/playwright/`.
+The shared root `conftest.py` attaches retained videos to the corresponding Allure tests.
+See [the report guide](docs/ci-reports.md#browser-videos)
 for configuration and overrides.
 
 ## GitHub setup and reports

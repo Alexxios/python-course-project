@@ -27,8 +27,9 @@ just test monorepo
 just test
 ```
 
-From `services/app/`, use `uv run --package app pytest tests/unit` or
-`uv run --package app pytest tests/integration` to select one suite.
+From `services/app/`, use `uv run --package app pytest tests/unit`,
+`uv run --package app pytest tests/integration` or `uv run --package app pytest tests/e2e`
+to select one suite.
 
 For async API tests, use `@pytest.mark.anyio` with HTTPX's `AsyncClient` and
 `ASGITransport`. AnyIO is installed through HTTPX; set the `anyio_backend`
@@ -85,17 +86,12 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 just test services/app
 ```
 
-Before running browser tests, install Chromium and start the application:
-
-```bash
-uv run --group dev python -m playwright install chromium
-```
-
-On Linux CI, use `playwright install --with-deps chromium` to install browser
-system dependencies too. For async browser fixtures, follow Playwright's
+Run `just bootstrap` to install headless Chromium. On Linux this also installs
+the required system libraries. The Swagger UI test starts its application with
+the Compose files from `infra/`. For async browser fixtures, follow Playwright's
 [async fixture setup](https://playwright.dev/python/docs/test-runners#async-fixtures),
 which requires the additional `pytest-playwright-asyncio` plugin and loop
-configuration. See [Browser failure videos](ci-reports.md#browser-failure-videos)
+configuration. See [Browser videos](ci-reports.md#browser-videos)
 for the included sync fixtures' recording and Allure integration.
 
 ## Workspace tooling
