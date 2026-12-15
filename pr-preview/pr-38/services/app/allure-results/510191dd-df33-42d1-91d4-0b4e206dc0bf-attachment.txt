@@ -1,0 +1,229 @@
+ Image learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1:local Building 
+ Image learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1:local Building 
+ Image learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1:local Built 
+ Image grafana/loki:3.7.0 Pulling 
+ Image redis:8.12.1-alpine Pulling 
+ Image postgres:19.0 Pulling 
+ 8e4857f35fce Pulling fs layer 0B
+ d1b64c503654 Pulling fs layer 0B
+ 0f12a37b90bb Pulling fs layer 0B
+ c1436cf65049 Pulling fs layer 0B
+ a1361b767ece Pulling fs layer 0B
+ 84a852dae169 Pulling fs layer 0B
+ 4b2aec9a2646 Pulling fs layer 0B
+ 81b91bcf5b27 Pulling fs layer 0B
+ 5545577f5e01 Pulling fs layer 0B
+ 7fe3468bf416 Pulling fs layer 0B
+ 0afa8bd0fe3a Pulling fs layer 0B
+ 54f6918f5fc2 Pulling fs layer 0B
+ 5b3013706a46 Pulling fs layer 0B
+ 9d2753d762cc Pulling fs layer 0B
+ 0783a66ae749 Pulling fs layer 0B
+ 7c12895b777b Pulling fs layer 0B
+ efae86a3fb38 Pulling fs layer 0B
+ 77964957095d Pulling fs layer 0B
+ b5531e57aa11 Pulling fs layer 0B
+ 1c2a6930f8d3 Pulling fs layer 0B
+ b903de533ddc Pulling fs layer 0B
+ 3ddd31e39116 Pulling fs layer 0B
+ 6916de9450ee Pulling fs layer 0B
+ 2780920e5dbf Pulling fs layer 0B
+ 68e4cd60e60f Pulling fs layer 0B
+ 3214acf345c0 Pulling fs layer 0B
+ 23eaad6f7758 Pulling fs layer 0B
+ 7af6fd0da1f0 Pulling fs layer 0B
+ 411e1c946a02 Pulling fs layer 0B
+ 769d938263e9 Pulling fs layer 0B
+ d29797ba711d Pulling fs layer 0B
+ 74c614fb2c68 Pulling fs layer 0B
+ 94deba0c8305 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ ceac4cc42af0 Pulling fs layer 0B
+ deb36ebcc3ec Pulling fs layer 0B
+ 4f4fb700ef54 Already exists 0B
+ 7c12895b777b Already exists 0B
+ 3214acf345c0 Already exists 0B
+ 2780920e5dbf Already exists 0B
+ c1436cf65049 Downloading 1.049MB
+ 8e4857f35fce Download complete 0B
+ 68e4cd60e60f Download complete 0B
+ 411e1c946a02 Download complete 0B
+ d1b64c503654 Download complete 0B
+ 8e4857f35fce Extracting 1B
+ d29797ba711d Downloading 8.389MB
+ 769d938263e9 Download complete 0B
+ a1361b767ece Downloading 6.291MB
+ 84a852dae169 Download complete 0B
+ 4b2aec9a2646 Download complete 0B
+ 94deba0c8305 Download complete 0B
+ 7af6fd0da1f0 Download complete 0B
+ 5545577f5e01 Download complete 0B
+ deb36ebcc3ec Download complete 0B
+ 23eaad6f7758 Download complete 0B
+ 7fe3468bf416 Download complete 0B
+ 54f6918f5fc2 Download complete 0B
+ 0afa8bd0fe3a Download complete 0B
+ 0783a66ae749 Download complete 0B
+ efae86a3fb38 Download complete 0B
+ 0f12a37b90bb Download complete 0B
+ 3ddd31e39116 Download complete 0B
+ c1436cf65049 Download complete 0B
+ 81b91bcf5b27 Downloading 8.389MB
+ 6916de9450ee Download complete 0B
+ 9d2753d762cc Download complete 0B
+ 8e4857f35fce Extracting 1B
+ b5531e57aa11 Download complete 0B
+ 1c2a6930f8d3 Download complete 0B
+ 5b3013706a46 Download complete 0B
+ 77964957095d Download complete 0B
+ b903de533ddc Downloading 2.097MB
+ 7af6fd0da1f0 Pull complete 0B
+ b5531e57aa11 Extracting 1B
+ 5b3013706a46 Pull complete 0B
+ b903de533ddc Downloading 12.58MB
+ 81b91bcf5b27 Downloading 20.97MB
+ ceac4cc42af0 Download complete 0B
+ 74c614fb2c68 Download complete 0B
+ d29797ba711d Downloading 22.02MB
+ a1361b767ece Download complete 0B
+ 8e4857f35fce Pull complete 0B
+ 74c614fb2c68 Extracting 1B
+ 0f12a37b90bb Extracting 1B
+ 6916de9450ee Extracting 1B
+ b5531e57aa11 Pull complete 0B
+ b903de533ddc Downloading 26.21MB
+ d29797ba711d Downloading 34.6MB
+ 259595d04c7f Download complete 0B
+ 81b91bcf5b27 Downloading 32.51MB
+ 74c614fb2c68 Extracting 1B
+ 0f12a37b90bb Extracting 1B
+ 6916de9450ee Pull complete 0B
+ 9d2753d762cc Pull complete 0B
+ b903de533ddc Downloading 35.65MB
+ b35fdf16346a Download complete 0B
+ 81b91bcf5b27 Downloading 42.99MB
+ d29797ba711d Download complete 0B
+ 83c703da753f Download complete 0B
+ 7c12895b777b Pull complete 0B
+ 3214acf345c0 Extracting 1B
+ 2780920e5dbf Pull complete 0B
+ 0f12a37b90bb Extracting 1B
+ 74c614fb2c68 Pull complete 0B
+ b903de533ddc Downloading 47.73MB
+ 0b967a8bcfb2 Download complete 0B
+ 81b91bcf5b27 Downloading 62.91MB
+ 3214acf345c0 Pull complete 0B
+ 68e4cd60e60f Pull complete 0B
+ 411e1c946a02 Pull complete 0B
+ 94deba0c8305 Pull complete 0B
+ ceac4cc42af0 Pull complete 0B
+ 0783a66ae749 Pull complete 0B
+ efae86a3fb38 Pull complete 0B
+ d29797ba711d Extracting 1B
+ 0f12a37b90bb Pull complete 0B
+ c1436cf65049 Pull complete 0B
+ a1361b767ece Extracting 1B
+ 77964957095d Pull complete 0B
+ 81b91bcf5b27 Downloading 83.89MB
+ b903de533ddc Download complete 0B
+ d29797ba711d Extracting 1B
+ b903de533ddc Extracting 1B
+ a1361b767ece Extracting 1B
+ 81b91bcf5b27 Downloading 107MB
+ d29797ba711d Extracting 1B
+ b903de533ddc Extracting 1B
+ a1361b767ece Extracting 1B
+ 81b91bcf5b27 Downloading 122.8MB
+ d29797ba711d Extracting 1B
+ 84a852dae169 Pull complete 0B
+ b903de533ddc Extracting 1B
+ 7fe3468bf416 Pull complete 0B
+ 0afa8bd0fe3a Pull complete 0B
+ a1361b767ece Pull complete 0B
+ 81b91bcf5b27 Download complete 0B
+ 81b91bcf5b27 Extracting 1B
+ b903de533ddc Extracting 1B
+ d29797ba711d Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ b903de533ddc Extracting 1B
+ d29797ba711d Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ d29797ba711d Extracting 1B
+ b903de533ddc Extracting 1B
+ d29797ba711d Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ b903de533ddc Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ b903de533ddc Extracting 1B
+ 4f4fb700ef54 Pull complete 0B
+ 769d938263e9 Pull complete 0B
+ deb36ebcc3ec Pull complete 0B
+ d29797ba711d Pull complete 0B
+ Image redis:8.12.1-alpine Pulled 
+ 81b91bcf5b27 Extracting 1B
+ b903de533ddc Extracting 1B
+ 23eaad6f7758 Pull complete 0B
+ 54f6918f5fc2 Pull complete 0B
+ 3ddd31e39116 Pull complete 0B
+ 1c2a6930f8d3 Pull complete 0B
+ b903de533ddc Pull complete 0B
+ Image grafana/loki:3.7.0 Pulled 
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 1B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ 81b91bcf5b27 Extracting 2B
+ d1b64c503654 Pull complete 0B
+ 4b2aec9a2646 Pull complete 0B
+ 5545577f5e01 Pull complete 0B
+ 81b91bcf5b27 Pull complete 0B
+ Image postgres:19.0 Pulled 
+ Network learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1_default Creating 
+ Network learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1_default Created 
+ Volume learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1_loki-data Creating 
+ Volume learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1_loki-data Created 
+ Volume learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1_postgres-data Creating 
+ Volume learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1_postgres-data Created 
+ Volume learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1_redis-data Creating 
+ Volume learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1_redis-data Created 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-postgres-1 Creating 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-loki-1 Creating 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-redis-1 Creating 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-redis-1 Created 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-postgres-1 Created 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-migrate-1 Creating 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-loki-1 Created 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-migrate-1 Created 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-api-1 Creating 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-api-1 Created 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-loki-1 Starting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-postgres-1 Starting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-redis-1 Starting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-postgres-1 Started 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-postgres-1 Waiting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-redis-1 Started 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-loki-1 Started 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-postgres-1 Healthy 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-migrate-1 Starting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-migrate-1 Started 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-migrate-1 Waiting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-redis-1 Waiting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-redis-1 Healthy 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-migrate-1 Exited 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-api-1 Starting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-api-1 Started 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-api-1 Waiting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-postgres-1 Waiting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-redis-1 Waiting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-loki-1 Waiting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-migrate-1 Waiting 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-redis-1 Healthy 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-postgres-1 Healthy 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-migrate-1 Exited 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-loki-1 Healthy 
+ Container learning-e2e-cad0b0f2f1e1442e8fd920c6fcec00d1-api-1 Healthy 
