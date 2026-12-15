@@ -1,0 +1,176 @@
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.21kB done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 576B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.14-slim
+#3 ...
+
+#4 [auth] library/python:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.4
+#5 ...
+
+#3 [internal] load metadata for docker.io/library/python:3.14-slim
+#3 DONE 1.3s
+
+#5 [internal] load metadata for ghcr.io/astral-sh/uv:0.13.4
+#5 DONE 2.1s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 256B done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 1.01MB 0.0s done
+#7 DONE 0.0s
+
+#8 FROM ghcr.io/astral-sh/uv:0.13.4@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b
+#8 resolve ghcr.io/astral-sh/uv:0.13.4@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b done
+#8 sha256:a7a4c1c28acfa0600954ba762985b04fd8db0ecd249573405f86e458150e26a0 96B / 96B 0.1s done
+#8 sha256:78fa515da939df1a7735518cd8483877c98aa632744a890e35c0b8c94edae9a6 15.73MB / 19.40MB 0.3s
+#8 sha256:78fa515da939df1a7735518cd8483877c98aa632744a890e35c0b8c94edae9a6 19.40MB / 19.40MB 0.5s
+#8 sha256:78fa515da939df1a7735518cd8483877c98aa632744a890e35c0b8c94edae9a6 19.40MB / 19.40MB 0.9s done
+#8 ...
+
+#9 [stage-0 1/5] FROM docker.io/library/python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+#9 resolve docker.io/library/python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e done
+#9 sha256:7e02df976815715a223d4d96b514a84beebefa63dbc5a4c0aea364a85e0b8ed4 248B / 248B 0.0s done
+#9 sha256:a5a6967a7392ae8d5500840a564c0e9d837dbb947b0ec6e5e3add1632168a609 18.91MB / 18.91MB 0.3s
+#9 sha256:fbad06553ea45f4dfc271051c64bbb56649f6102dac28054135077f661ab1234 4.27MB / 4.27MB 0.6s done
+#9 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 0.7s done
+#9 ...
+
+#8 FROM ghcr.io/astral-sh/uv:0.13.4@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b
+#8 DONE 1.3s
+
+#8 FROM ghcr.io/astral-sh/uv:0.13.4@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b
+#8 extracting sha256:78fa515da939df1a7735518cd8483877c98aa632744a890e35c0b8c94edae9a6
+#8 extracting sha256:78fa515da939df1a7735518cd8483877c98aa632744a890e35c0b8c94edae9a6 0.2s done
+#8 DONE 1.6s
+
+#9 [stage-0 1/5] FROM docker.io/library/python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+#9 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+#9 ...
+
+#8 FROM ghcr.io/astral-sh/uv:0.13.4@sha256:9f130421e930bfbdc563c00740466603f8723158e90297d07957c2294640262b
+#8 extracting sha256:a7a4c1c28acfa0600954ba762985b04fd8db0ecd249573405f86e458150e26a0 0.1s done
+#8 DONE 1.6s
+
+#9 [stage-0 1/5] FROM docker.io/library/python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+#9 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.6s done
+#9 DONE 1.7s
+
+#9 [stage-0 1/5] FROM docker.io/library/python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+#9 extracting sha256:fbad06553ea45f4dfc271051c64bbb56649f6102dac28054135077f661ab1234 0.1s done
+#9 extracting sha256:a5a6967a7392ae8d5500840a564c0e9d837dbb947b0ec6e5e3add1632168a609
+#9 extracting sha256:a5a6967a7392ae8d5500840a564c0e9d837dbb947b0ec6e5e3add1632168a609 0.4s done
+#9 DONE 2.2s
+
+#9 [stage-0 1/5] FROM docker.io/library/python:3.14-slim@sha256:03d49e06b761277805c529646a538515c22d7b1e2240fc62b704b0e027a2ae2e
+#9 extracting sha256:7e02df976815715a223d4d96b514a84beebefa63dbc5a4c0aea364a85e0b8ed4 done
+#9 DONE 2.2s
+
+#10 [stage-0 2/5] COPY --from=ghcr.io/astral-sh/uv:0.13.4 /uv /uvx /bin/
+#10 DONE 3.4s
+
+#11 [stage-0 3/5] WORKDIR /app
+#11 DONE 0.0s
+
+#12 [stage-0 4/5] COPY . .
+#12 DONE 0.0s
+
+#13 [stage-0 5/5] RUN uv sync --locked --package app --no-dev --no-editable
+#13 0.518 Using CPython 3.14.11 interpreter at: /usr/local/bin/python3.14
+#13 0.518 Creating virtual environment at: .venv
+#13 0.523 Resolved 160 packages in 1ms
+#13 0.541    Building api-support @ file:///app/libs/api_support
+#13 0.544    Building db-support @ file:///app/libs/db_support
+#13 0.544    Building app @ file:///app/services/app
+#13 0.624 Downloading pydantic-core (2.2MiB)
+#13 0.625 Downloading sqlalchemy (4.4MiB)
+#13 0.626 Downloading psycopg-binary (3.7MiB)
+#13 0.972  Downloaded pydantic-core
+#13 0.988  Downloaded psycopg-binary
+#13 1.018  Downloaded sqlalchemy
+#13 2.130       Built db-support @ file:///app/libs/db_support
+#13 2.250       Built api-support @ file:///app/libs/api_support
+#13 2.265       Built app @ file:///app/services/app
+#13 2.268 Prepared 54 packages in 1.74s
+#13 2.972 Installed 54 packages in 703ms
+#13 4.296 Bytecode compiled 1708 files in 1.32s
+#13 4.296  + aiosqlite==0.22.1
+#13 4.296  + alembic==1.20.1
+#13 4.296  + annotated-doc==0.0.5
+#13 4.296  + annotated-types==0.8.0
+#13 4.296  + anyio==4.16.0
+#13 4.296  + api-support==0.1.0 (from file:///app/libs/api_support)
+#13 4.296  + app==0.1.0 (from file:///app/services/app)
+#13 4.296  + argon2-cffi==25.1.0
+#13 4.296  + argon2-cffi-bindings==26.1.0
+#13 4.296  + certifi==2026.10.23
+#13 4.296  + cffi==2.1.1
+#13 4.296  + charset-normalizer==3.5.2
+#13 4.297  + click==8.5.1
+#13 4.297  + db-support==0.1.0 (from file:///app/libs/db_support)
+#13 4.297  + deprecated==3.0.1
+#13 4.297  + fastapi==0.167.0
+#13 4.297  + googleapis-common-protos==1.76.0
+#13 4.297  + greenlet==3.5.6
+#13 4.297  + h11==0.16.0
+#13 4.297  + httpcore==1.0.9
+#13 4.297  + httpx==0.29.0
+#13 4.297  + idna==3.20
+#13 4.297  + limits==5.8.0
+#13 4.297  + mako==1.4.3
+#13 4.297  + markupsafe==3.0.4
+#13 4.297  + opentelemetry-api==1.46.1
+#13 4.297  + opentelemetry-exporter-http-transport==0.67b1
+#13 4.297  + opentelemetry-exporter-otlp-common==0.67b1
+#13 4.297  + opentelemetry-exporter-otlp-proto-common==1.46.1
+#13 4.297  + opentelemetry-exporter-otlp-proto-http==1.46.1
+#13 4.297  + opentelemetry-proto==1.46.1
+#13 4.297  + opentelemetry-sdk==1.46.1
+#13 4.297  + opentelemetry-semantic-conventions==0.67b1
+#13 4.297  + packaging==26.3
+#13 4.297  + prometheus-client==0.26.0
+#13 4.297  + protobuf==7.36.2
+#13 4.297  + psycopg==3.3.9
+#13 4.297  + psycopg-binary==3.3.9
+#13 4.297  + pwdlib==0.3.1
+#13 4.297  + pycparser==3.12
+#13 4.297  + pydantic==2.14.4
+#13 4.297  + pydantic-core==2.50.5
+#13 4.297  + pydantic-settings==2.16.4
+#13 4.297  + python-dotenv==1.2.4
+#13 4.297  + redis==8.2.0
+#13 4.297  + requests==2.34.2
+#13 4.297  + slowapi==0.1.10
+#13 4.297  + sqlalchemy==2.1.8
+#13 4.297  + starlette==1.10.0
+#13 4.297  + typing-extensions==4.16.0
+#13 4.297  + typing-inspection==0.4.5
+#13 4.297  + urllib3==2.8.0
+#13 4.297  + uvicorn==0.56.0
+#13 4.297  + wrapt==2.5.2
+#13 DONE 5.6s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 5.2s done
+#14 exporting manifest sha256:2a7a95331cea11a9ee7a6e6e1b2adc1ffa214398488838ddbf8db2650ed6dd9b done
+#14 exporting config sha256:d45a2d06c25165023fc22cb397cf140c8ac8070ad1eed6d581ed28b03640500b done
+#14 exporting attestation manifest sha256:2c49ac9b55aa7137c0b91a7969e8d928a6a9f888787a43d4270646dd2f78e20b done
+#14 exporting manifest list sha256:8e465a1525c1db79542a1507acd1f353153e94a44b5b49a19e2867b183aee388 done
+#14 naming to docker.io/library/learning-e2e-269bd28ccba54bbbb1b86e48a7198f51:local done
+#14 unpacking to docker.io/library/learning-e2e-269bd28ccba54bbbb1b86e48a7198f51:local
+#14 unpacking to docker.io/library/learning-e2e-269bd28ccba54bbbb1b86e48a7198f51:local 1.4s done
+#14 DONE 6.7s
+
+#15 resolving provenance for metadata file
+#15 DONE 0.0s
+Administrator e2e_admin created.
