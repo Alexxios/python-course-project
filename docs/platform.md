@@ -306,5 +306,5 @@ tests verify that liveness remains responsive while those operations are pending
 AI requests use HTTPX `AsyncClient`; a regression test checks liveness while
 a provider response is pending. No live provider calls are made in tests.
 
-Assignment 9 hardening, read-only accounts, TLS setup, and security scans are documented
-in [Security](security.md).
+See [API security and access control](security.md) for read-only accounts, TLS setup,
+and security scans.

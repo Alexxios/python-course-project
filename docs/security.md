@@ -1,7 +1,7 @@
-# Assignment 9: authentication and security
+# Безопасность API и управление доступом
 
-The authentication/security assignment extends the main learning platform. Every router, including internal
-health probes, is a child of `/api/v1`. The old `/v1` and `/health` URLs are removed.
+This guide covers account permissions, session management, HTTPS, and security checks
+for the learning platform API under `/api/v1`.
 
 ## Access policy
 
