@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       zap:
-        description: Run active scans against disposable local containers
+        description: Run active scans (always enabled on the default branch)
         type: boolean
         default: false
 
@@ -34,9 +34,15 @@ jobs:
         id: scope
         env:
           EVENT_NAME: ${{ github.event_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           MANUAL_ZAP: ${{ inputs.zap }}
           BASE_REVISION: ${{ inputs.changed-since || github.event.before }}
         run: |
+          # Pages publishes fresh results for every default-branch revision.
+          if [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo 'zap=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
             echo "zap=${MANUAL_ZAP:-true}" >> "$GITHUB_OUTPUT"
             exit 0
