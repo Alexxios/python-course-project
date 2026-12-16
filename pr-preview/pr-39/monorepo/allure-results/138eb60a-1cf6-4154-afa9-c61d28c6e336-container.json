@@ -1,0 +1,1 @@
+{"uuid": "8ab6013d-ce3a-4611-b495-1d5c99c353f1", "children": ["f7686d6b-982c-48da-a5aa-9e8d74ec91ca"], "befores": [{"name": "select_checks", "status": "passed", "start": 1797408306898, "stop": 1797408306901}], "afters": [{"name": "select_checks::<lambda>", "start": 1797408306967}], "start": 1797408306898, "stop": 1797408306967}
