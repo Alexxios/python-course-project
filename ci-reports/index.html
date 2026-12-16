@@ -654,9 +654,10 @@ pull requests run <code>pull-request.yml</code>. Manual default-branch runs rema
 including an independent <code>monorepo</code> job even when there are no members.
 <code>fail-fast: false</code> lets healthy members finish when another fails collection.
 A separate tooling job checks the generated README, runs <code>just check-infra</code> and
-builds documentation. Static security runs through the reusable <code>security.yml</code>. ZAP additionally runs
-for API/auth, nginx/Compose and other security-relevant changes (see
-<a href="../security/#static-analysis-and-dynamic-tests">Security checks</a>).
+builds documentation. The reusable <code>security.yml</code> runs static analysis for every PR and
+default-branch run. On <code>main</code>, every push and manual run also executes the HTTP/TLS
+tests and ZAP scans so the published reports cover that revision. Pull requests select
+these checks by changed path. <a href="../security/#static-analysis-and-dynamic-tests">Security checks</a>
 The reporting job also waits for security and collects its artifacts, including
 when scans fail. It publishes the native static-analysis and ZAP HTML reports
 through the <a href="../security/#static-analysis-and-dynamic-tests">security report index</a>.
