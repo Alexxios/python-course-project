@@ -1,3 +1,0 @@
-WARNING  uvicorn.error:observability.py:75 GET course_detail → HTTP 401 (23.0 ms)
-WARNING  uvicorn.error:observability.py:75 GET course_detail → HTTP 401 (1.0 ms)
-WARNING  uvicorn.error:observability.py:75 GET unmatched → HTTP 404 (4.2 ms)
