@@ -10,6 +10,35 @@ import yaml
 WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/security.yml"
 
 
+@pytest.fixture
+def select_checks(tmp_path):
+    workflow = yaml.safe_load(WORKFLOW.read_text())
+    command = next(
+        step["run"] for step in workflow["jobs"]["changes"]["steps"] if step.get("id") == "scope"
+    )
+    output = tmp_path / "output"
+
+    def select(event, ref, *, base="", manual=""):
+        output.write_text("")
+        subprocess.run(
+            ["bash", "-euo", "pipefail", "-c", command],
+            cwd=tmp_path,
+            env={
+                **os.environ,
+                "EVENT_NAME": event,
+                "GITHUB_REF": ref,
+                "DEFAULT_BRANCH": "main",
+                "MANUAL_ZAP": manual,
+                "BASE_REVISION": base,
+                "GITHUB_OUTPUT": str(output),
+            },
+            check=True,
+        )
+        return output.read_text()
+
+    return select
+
+
 @pytest.mark.parametrize(
     ("filename", "deleted", "expected"),
     [
@@ -25,7 +54,7 @@ WORKFLOW = Path(__file__).resolve().parents[1] / ".github/workflows/security.yml
         ("docs/platform.md", False, "false"),
     ],
 )
-def test_security_changes_filter(tmp_path, filename, deleted, expected):
+def test_security_changes_filter(tmp_path, select_checks, filename, deleted, expected):
     def git(*args):
         return subprocess.check_output(
             [
@@ -58,21 +87,17 @@ def test_security_changes_filter(tmp_path, filename, deleted, expected):
         path.write_text("after\n")
     git("add", "--all")
     git("commit", "--quiet", "-m", "change")
-    workflow = yaml.safe_load(WORKFLOW.read_text())
-    command = next(
-        step["run"] for step in workflow["jobs"]["changes"]["steps"] if step.get("id") == "scope"
-    )
-    output = tmp_path / "output"
-    subprocess.run(
-        ["bash", "-euo", "pipefail", "-c", command],
-        cwd=tmp_path,
-        env={
-            **os.environ,
-            "EVENT_NAME": "pull_request",
-            "MANUAL_ZAP": "",
-            "BASE_REVISION": base,
-            "GITHUB_OUTPUT": str(output),
-        },
-        check=True,
-    )
-    assert output.read_text() == f"zap={expected}\n"
+    assert select_checks("pull_request", "refs/pull/1/merge", base=base) == f"zap={expected}\n"
+    assert select_checks("push", "refs/heads/main", base=base) == "zap=true\n"
+
+
+@pytest.mark.parametrize(
+    ("ref", "manual", "expected"),
+    [
+        ("refs/heads/main", "false", "true"),
+        ("refs/heads/feature", "false", "false"),
+        ("refs/heads/feature", "true", "true"),
+    ],
+)
+def test_manual_security_checks(select_checks, ref, manual, expected):
+    assert select_checks("workflow_dispatch", ref, manual=manual) == f"zap={expected}\n"

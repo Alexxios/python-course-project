@@ -237,11 +237,12 @@ For scan-policy-only iterations after building the current API image, use
 both the app image and its `-checks` companion must already exist. The default
 builds both images. Use separate workspaces for concurrent scans
 so their local `reports/security/zap` output directories do not overlap.
-Normal PR/default-branch checks require static analysis through `checks.yml`.
-ZAP also runs automatically for API/auth, library, nginx/Compose, security-test,
-scanner, dependency and security-workflow changes, including deleted files. A
-missing comparison base triggers a scan. Documentation-only changes can skip ZAP.
-Run `just security-zap` locally, or dispatch **Security checks** with `zap` enabled.
+Every push or manual run on `main` runs static analysis, HTTP/TLS tests and ZAP.
+This keeps the published security report current even after documentation-only changes.
+Pull requests always run static analysis and select the HTTP/TLS tests and ZAP for
+API/auth, library, nginx/Compose, security-test, scanner, dependency and security-workflow
+changes, including deletions. A missing comparison base also selects them.
+For a manual **Security checks** run on another branch, the `zap` input controls these checks.
 
 Security tests and scanner policies live in `tests/security/`; Compose invariants
 are pytest tests in `tests/test_infra.py`. The live HTTP suite has its own
